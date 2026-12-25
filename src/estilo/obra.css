@@ -1,0 +1,31 @@
+.obra { position: relative; height: 760vh; background: #e4dfd6 }
+.palco { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden }
+#tela { position: absolute; inset: 0; width: 100%; height: 100% }
+#modelo { position: absolute; left: 0; top: 0; width: 2720px; height: 1530px; max-width: none; transform-origin: 0 0; overflow: visible }
+#modelo path { fill: none; stroke: var(--terra); stroke-width: calc(1.3px / var(--esc, 1)); stroke-linejoin: round; stroke-dasharray: 1.01; stroke-dashoffset: var(--d, 0) }
+#modelo .cota path { stroke-dasharray: none; stroke: var(--tinta); stroke-width: calc(1px / var(--esc, 1)) }
+.obra-textos { position: absolute; left: var(--lado); top: 0; bottom: 9svh; width: min(35vw, 680px); display: grid; align-items: center }
+.quadro { grid-area: 1 / 1; opacity: 0; transform: translateY(34px); transition: opacity .35s, transform .7s var(--sai) }
+.quadro.passou { transform: translateY(-34px) }
+.quadro.ativo { opacity: 1; transform: none; transition: opacity .6s .14s, transform 1s .1s var(--sai) }
+.quadro h2 { font-size: clamp(32px, 3.5vw, 82px) }
+.quadro h3 { color: var(--terra); font-size: clamp(20px, 1.6vw, 30px) }
+.quadro p { margin-top: .45em; font-size: clamp(28px, 2.95vw, 62px); font-weight: 600; font-stretch: 108%; line-height: 1.1; letter-spacing: -.022em; text-wrap: balance }
+.palco::after { content: ''; position: absolute; inset: auto 0 0; height: 130px; background: linear-gradient(transparent, rgb(24 17 13 / .9) 82%); pointer-events: none }
+.etapas { position: absolute; z-index: 1; left: var(--lado); right: var(--lado); bottom: max(12px, env(safe-area-inset-bottom)); display: flex; gap: 14px; padding: 0; list-style: none; color: #fff }
+.etapas li { flex: 1 }
+.etapas button { position: relative; width: 100%; min-height: 48px; padding: 14px 0 0; border: 0; background: none; color: inherit; font: 550 16px/1.1 'Archivo Variable', Arial, sans-serif; text-align: left; cursor: pointer; opacity: .72; transition: opacity .3s }
+.etapas button.atual, .etapas button:hover { opacity: 1 }
+.etapas button::before, .etapas button::after { content: ''; position: absolute; inset: 0 0 auto; height: 2px; background: rgb(255 255 255 / .4) }
+.etapas button::after { background: #fff; transform: scaleX(var(--k, 0)); transform-origin: 0 }
+@media (max-aspect-ratio: 1/1) {
+  .obra { height: 560vh }
+  .obra-textos { right: var(--lado); width: auto; top: clamp(88px, 13svh, 170px); bottom: auto; align-items: start }
+  .quadro h2 { font-size: clamp(31px, 8.4vw, 72px) } .quadro p { font-size: clamp(26px, 7vw, 56px) } .quadro h3 { font-size: clamp(19px, 4.6vw, 30px) }
+  .etapas { gap: 8px }
+}
+@media (max-width: 640px) { .etapas span { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden } }
+@media (prefers-reduced-motion: reduce) { .obra { height: 480vh } }
+/* sem JavaScript: a história vira uma lista sobre a obra pronta */
+html:not(.js) .obra { height: auto; background: #e4dfd6 url(/cenas/dia.webp) 70% 100% / cover } html:not(.js) .palco { position: relative; height: auto; padding: 110px var(--lado) }
+html:not(.js) .obra-textos { position: static; gap: 36px } html:not(.js) .quadro { grid-area: auto; opacity: 1; transform: none } html:not(.js) :is(.etapas, #tela, #modelo, .palco::after) { display: none }

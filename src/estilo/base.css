@@ -1,0 +1,44 @@
+@import '@fontsource-variable/archivo/wdth.css';
+:root {
+  --papel: #f9f8f4; --areia: #e8e0d6; --tinta: #141418; --terra: #a13e27; --terra-escura: #842f1b; --terra-clara: #e0866a;
+  --linha: rgb(20 20 24 / .18); --linha-clara: rgb(249 248 244 / .22);
+  --lado: clamp(20px, 4.6vw, 96px); --sai: cubic-bezier(.16, 1, .3, 1); --entre: cubic-bezier(.65, 0, .2, 1);
+}
+* { box-sizing: border-box; margin: 0 }
+html { background: var(--papel); color: var(--tinta); -webkit-text-size-adjust: 100%; scrollbar-color: var(--terra) var(--papel) }
+body { font: 400 18px/1.55 'Archivo Variable', Arial, sans-serif; -webkit-font-smoothing: antialiased; overflow-x: clip }
+img, svg, canvas, picture { display: block; max-width: 100% }
+a { color: inherit }
+h1, h2 { font-stretch: 114%; font-weight: 700; letter-spacing: -.022em; line-height: 1.02; text-transform: uppercase }
+h3 { font-stretch: 110%; font-weight: 650; letter-spacing: -.012em; line-height: 1.12 }
+p { text-wrap: pretty }
+::selection { background: var(--terra); color: var(--papel) }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 4px }
+[tabindex='-1']:focus { outline: none }
+.so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+.pular { position: fixed; left: 16px; top: 0; z-index: 60; background: var(--tinta); color: var(--papel); padding: 14px 20px; transform: translateY(-120%) }
+.pular:focus { transform: translateY(12px) }
+
+/* botões: o fundo sobe de baixo, como uma fiada assentada */
+.botao { --f: var(--terra); --t: var(--papel); --hf: var(--papel); --ht: var(--tinta); position: relative; isolation: isolate; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; min-height: 54px; padding: 0 28px; background: var(--f); color: var(--t); font: 600 16px/1.1 'Archivo Variable', Arial, sans-serif; font-stretch: 106%; text-decoration: none; text-align: center; transition: color .35s var(--sai), transform .2s var(--sai) }
+.botao::before { content: ''; position: absolute; inset: -1px; z-index: -1; background: var(--hf); transform: scaleY(0); transform-origin: 50% 0; transition: transform .5s var(--sai) }
+.botao:active { transform: scale(.975) }
+.vazado { --f: transparent; box-shadow: inset 0 0 0 1px rgb(249 248 244 / .55) }
+.grande { min-height: 66px; padding: 0 42px; font-size: 18px }
+@media (hover: hover) { .botao:hover { color: var(--ht) } .botao:hover::before { transform: none; transform-origin: 50% 100% } }
+.acoes { display: flex; flex-wrap: wrap; gap: 12px }
+
+/* títulos em linhas mascaradas; sem JavaScript tudo aparece */
+.linha { display: block; overflow: clip; overflow-clip-margin: .04em; padding-top: .12em; margin-top: -.12em }
+.linha > span { display: block }
+@media (min-aspect-ratio: 1001/1000) { .abertura .linha, .contato .linha { white-space: nowrap } }
+.js .linha > span { transform: translateY(108%); transition: transform 1.15s var(--sai); transition-delay: calc(var(--i, 0) * 95ms) }
+.js .ver .linha > span { transform: none }
+
+/* desenhos técnicos */
+.desenho path, .desenho circle, .reserva path, .reserva circle { fill: none; stroke: currentColor; stroke-width: 1.5 }
+.desenho .t, .reserva .t { stroke: var(--terra) } .desenho .f, .reserva .f { opacity: .42 }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; transition-duration: .01ms !important; transition-delay: 0s !important }
+}

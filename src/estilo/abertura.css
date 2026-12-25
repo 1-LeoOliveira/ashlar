@@ -1,0 +1,28 @@
+.capitulo { position: relative }
+.abertura { position: sticky; top: 0; height: 100vh; height: 100svh; min-height: 560px; overflow: hidden; background: #0d111e; color: var(--papel) }
+.cena { position: absolute; inset: 0 }
+.camada { position: absolute; inset: -2.5%; max-width: none }
+.camada img { width: 100%; height: 100%; object-fit: cover; object-position: 42% 100%; will-change: transform }
+.monumento { position: absolute; left: var(--lado); right: var(--lado); top: clamp(92px, 13.5svh, 170px); width: calc(100% - 2 * var(--lado)); height: auto; will-change: transform }
+.veu { position: absolute; inset: 0; background: radial-gradient(62% 74% at 4% 92%, rgb(10 11 18 / .86) 20%, rgb(10 11 18 / .5) 62%, transparent), linear-gradient(0deg, rgb(10 11 18 / .8), transparent 30%) }
+.abertura-texto { position: absolute; left: var(--lado); bottom: clamp(36px, 7svh, 84px); width: max-content; max-width: 60vw }
+.abertura h1 { font-size: clamp(34px, min(3.15vw, 6.4svh), 76px) }
+.abertura-lado p { margin: clamp(14px, 2.4svh, 26px) 0 clamp(18px, 3.4svh, 36px); max-width: 27em; font-size: clamp(17px, 1.25vw, 21px); line-height: 1.5 }
+.descer { position: absolute; right: var(--lado); bottom: clamp(36px, 7svh, 84px); display: flex; align-items: center; gap: 16px; min-height: 48px; font-size: 15px; font-weight: 550; text-decoration: none }
+.descer i { position: relative; width: 1px; height: 64px; background: rgb(249 248 244 / .35); overflow: hidden }
+.descer i::after { content: ''; position: absolute; inset: 0; background: var(--papel); animation: prumo 2.4s var(--entre) infinite }
+@keyframes prumo { 0% { transform: translateY(-101%) } 55% { transform: none } 100% { transform: translateY(101%) } }
+.js .monumento { animation: ergue 1.7s .15s var(--sai) both } .js .obra-noite { animation: chega 2s var(--sai) both }
+.js .abertura-lado, .js .descer { animation: surge 1s .75s var(--sai) both }
+@keyframes ergue { from { translate: 0 62%; opacity: 0 } }
+@keyframes chega { from { scale: 1.045 } }
+@keyframes surge { from { translate: 0 22px; opacity: 0 } }
+@media (max-aspect-ratio: 1/1) {
+  .camada { inset: -1% -2% 24% } .camada.ceu { bottom: 0 } .camada img { object-position: 56% 100% } .camada.ceu img { object-position: 50% 0 }
+  .monumento { top: clamp(84px, 13svh, 170px) }
+  .veu { background: linear-gradient(0deg, #0b0d16 24%, rgb(11 13 22 / .86) 40%, transparent 62%) }
+  .abertura-texto { right: var(--lado); width: auto; max-width: none; bottom: max(28px, env(safe-area-inset-bottom)) }
+  .abertura h1 { font-size: clamp(24px, min(7.35vw, 5.2svh), 80px) }
+  .descer { display: none }
+}
+@media (max-width: 560px) { .abertura .acoes { display: grid } .abertura .botao { min-height: 52px } }

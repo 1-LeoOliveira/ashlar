@@ -1,0 +1,7 @@
+node_modules
+dist
+.env
+.env.local
+midia/render
+midia/*.jpg
+!midia/logo-original.jpg

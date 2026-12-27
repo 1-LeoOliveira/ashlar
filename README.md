@@ -30,3 +30,9 @@ Vite, GSAP (ScrollTrigger) e Lenis. O mesmo edifício vai do terreno vazio à ob
 
     npm run obra:render    # renderiza as etapas (placa de vídeo e Chrome; retoma se parar)
     npm run obra:quadros   # compõe e grava tudo em public/
+
+## Maquete 3D, comparador e portfólio
+
+- **Maquete 3D** (`src/js/maquete.js`): cada peça tem sistema, pavimento e momento de entrada na obra. As cores ficam em `CORES`. É ilustrativa e só é baixada quando a seção se aproxima.
+- **Comparador** (`src/secoes/comparar.js`): usa quadros da sequência em `public/obra` e a foto do prédio pronto, todos na mesma câmera.
+- **Portfólio** (`src/config.js`): com `area` preenchida, a página soma os m² e mostra o total; com duas ou mais categorias, aparecem os filtros.

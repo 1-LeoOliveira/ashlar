@@ -1,6 +1,6 @@
 import { canal, botao } from './util.js'
 export default cfg => {
-  const itens = [['#significado', 'O nome'], ['#obra', 'A obra'], ['#compromisso', 'Compromisso'], ...(cfg.portfolio.projetos.length || cfg.portfolio.mostrarReservados ? [['#projetos', 'Projetos']] : [])]
+  const itens = [['#significado', 'O nome'], ['#obra', 'A obra'], ['#maquete', 'Modelo 3D'], ['#compromisso', 'Compromisso'], ...(cfg.portfolio.projetos.length || cfg.portfolio.mostrarReservados ? [['#projetos', 'Projetos']] : [])]
   const c = canal(cfg)
   return `
 <a class="pular" href="#significado">Pular para o conteúdo</a>

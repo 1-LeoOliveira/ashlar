@@ -1,11 +1,12 @@
 import criarConfig from '../config.js'
 import topo from './topo.js'; import abertura from './abertura.js'; import significado from './significado.js'; import obra from './obra.js'
 import compromisso from './compromisso.js'; import projetos from './projetos.js'; import contato from './contato.js'; import rodape from './rodape.js'
+import modelo from './modelo.js'; import comparar from './comparar.js'; import atalho from './atalho.js'
 import { esc } from './util.js'
 
 export function corpo(env) {
   const cfg = criarConfig(env)
-  return `${topo(cfg)}\n<main>\n<div class="capitulo">${abertura(cfg)}${significado(cfg)}</div>${obra(cfg)}${compromisso(cfg)}${projetos(cfg)}${contato(cfg)}\n</main>${rodape(cfg)}`
+  return `${topo(cfg)}\n<main>\n<div class="capitulo">${abertura(cfg)}${significado(cfg)}</div>${obra(cfg)}${modelo(cfg)}${compromisso(cfg)}${comparar(cfg)}${projetos(cfg)}${contato(cfg)}\n</main>${rodape(cfg)}${atalho(cfg)}`
 }
 export function cabeca(env) {
   const { seo, marca, contato, endereco: e, regioesAtendidas, servicos } = criarConfig(env), url = seo.url.replace(/\/$/, '')

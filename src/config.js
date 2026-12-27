@@ -41,7 +41,8 @@ export default (env = {}) => ({
     // Mude para false se quiser esconder a seção até ter as fotos.
     mostrarReservados: true,
     // Modelo de item (fotos em public/projetos/):
-    // { nome: '', categoria: '', local: '', status: '', descricao: '', foto: '/projetos/arquivo.webp', alt: '' }
+    // { nome: '', categoria: '', local: '', status: '', area: 0, descricao: '', foto: '/projetos/arquivo.webp', alt: '' }
+    // Com "area" em m² a página soma e mostra o total; com duas ou mais categorias surgem os filtros.
     projetos: [],
   },
 })

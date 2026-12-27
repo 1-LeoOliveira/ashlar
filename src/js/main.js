@@ -3,6 +3,9 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
 import { obra } from './obra.js'
 import { animacoes } from './animacoes.js'
+import { modelo } from './modelo.js'
+import { comparar } from './comparar.js'
+import { projetos } from './projetos.js'
 import { topo } from './topo.js'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -21,3 +24,6 @@ const irPara = (alvo, imediato) => {
 topo({ irPara, lenis })
 animacoes({ gsap, calmo })
 obra({ calmo, irPara, ScrollTrigger })
+modelo({ calmo })
+comparar({ gsap, calmo })
+projetos({ gsap, calmo, ScrollTrigger })

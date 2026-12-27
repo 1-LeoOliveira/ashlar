@@ -1,0 +1,51 @@
+/* maquete 3D */
+.modelo { position: relative; min-height: 100vh; min-height: 100svh; background: var(--areia); display: grid; grid-template-rows: 1fr auto; gap: 32px; padding: clamp(96px, 13svh, 150px) var(--lado) clamp(36px, 6svh, 72px); overflow: clip }
+.modelo canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; opacity: 0; transition: opacity .8s } .modelo canvas:active { cursor: grabbing } .modelo canvas:focus-visible { outline-offset: -6px }
+.modelo.pronto canvas { opacity: 1 }
+.maquete-foto { position: absolute; right: 2%; top: 50%; width: 62%; height: auto; transform: translateY(-50%); pointer-events: none; transition: opacity .5s } .js .modelo:not(.sem3d) .maquete-foto { opacity: 0 }
+.modelo-texto { position: relative; pointer-events: none; width: min(36vw, 620px) }
+.modelo h2 { font-size: clamp(34px, 3.9vw, 84px) } .modelo-texto p { margin-top: 20px; max-width: 21em }
+.painel { position: relative; width: min(33vw, 480px); min-width: 330px }
+.sistemas, .fases { display: flex; flex-wrap: wrap; gap: 0 22px }
+.sistemas button, .fases button { min-height: 44px; padding: 0; border: 0; background: linear-gradient(var(--terra), var(--terra)) 0 calc(100% - 6px) / 0 2px no-repeat; color: #5d5650; font: 550 17px/1.1 'Archivo Variable', Arial, sans-serif; cursor: pointer; transition: background-size .45s var(--sai), color .3s }
+:is(.sistemas, .fases) button[aria-pressed='true'] { color: var(--tinta); background-size: 100% 2px }
+@media (hover: hover) { :is(.sistemas, .fases) button:hover { color: var(--tinta) } }
+.notas { display: grid; margin: 8px 0 22px; font-size: 17px; min-height: 1.55em } .nota { grid-area: 1 / 1; opacity: 0; visibility: hidden; transition: opacity .35s } .nota.ativa { opacity: 1; visibility: visible }
+.nota i { display: inline-block; width: 10px; height: 10px; margin: 0 7px 0 14px; background: #467b93 } .nota i:first-child { margin-left: 0 } .nota .esgoto { background: #6d7c46 } .nota .eletrica { background: #d39a2b }
+.linha-obra label { display: flex; justify-content: space-between; gap: 16px; font-size: 16px } .linha-obra strong { font-weight: 650 }
+.linha-obra input { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 44px; margin: 0 0 10px; background: none; cursor: pointer; --v: 1 }
+.linha-obra input::-webkit-slider-runnable-track { height: 4px; background: linear-gradient(var(--terra), var(--terra)) 0 / calc(var(--v) * 100%) 100% no-repeat rgb(20 20 24 / .2) }
+.linha-obra input::-moz-range-track { height: 4px; background: linear-gradient(var(--terra), var(--terra)) 0 / calc(var(--v) * 100%) 100% no-repeat rgb(20 20 24 / .2) }
+.linha-obra input::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 28px; margin-top: -12px; background: var(--tinta); border: 0; transition: background-color .2s } .linha-obra input::-moz-range-thumb { width: 16px; height: 28px; background: var(--tinta); border: 0; border-radius: 0 }
+@media (hover: hover) { .linha-obra input:hover::-webkit-slider-thumb { background: var(--terra) } }
+button.botao { border: 0; cursor: pointer; min-width: 152px } .modelo .botao { --hf: var(--tinta); --ht: var(--papel) } .contorno { --f: transparent; --t: var(--tinta); box-shadow: inset 0 0 0 1px rgb(20 20 24 / .45) }
+html:not(.js) .painel, .sem3d .painel, .sem3d canvas { display: none }
+
+/* comparador */
+.comparar { background: var(--papel) }
+.comp-quadro { position: relative; overflow: hidden; height: min(100svh, 56.25vw); --x: 50% }
+.comp-quadro img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 60% 100%; user-select: none }
+.antes { position: absolute; inset: 0; clip-path: inset(0 calc(100% - var(--x)) 0 0) } .fase { opacity: 0; transition: opacity .6s } .fase.ativa { opacity: 1 } 
+.puxador { position: absolute; top: 0; bottom: 0; left: var(--x); width: 2px; margin-left: -1px; background: var(--papel); pointer-events: none }
+.puxador i { position: absolute; left: 50%; top: 50%; width: 60px; height: 60px; transform: translate(-50%, -50%); background: var(--terra); transition: transform .3s var(--sai) }
+.puxador i::before, .puxador i::after { content: ''; position: absolute; top: 50%; left: 50%; width: 9px; height: 9px; border: solid var(--papel); border-width: 0 0 2px 2px; transform: translate(-17px, -50%) rotate(45deg) } .puxador i::after { transform: translate(6px, -50%) rotate(225deg) }
+.comp-quadro input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y } .comp-quadro:has(input:active) .puxador i { transform: translate(-50%, -50%) scale(.88) } .comp-quadro:has(input:focus-visible) .puxador i { outline: 3px solid var(--tinta); outline-offset: 3px }
+.comp-legenda { display: grid; grid-template-columns: auto 1fr auto; gap: 24px clamp(28px, 5vw, 90px); align-items: end; padding: clamp(40px, 5vw, 84px) var(--lado) 0 } .comparar h2 { font-size: clamp(34px, 4.6vw, 96px) } .comp-legenda p { max-width: 24em } @media (min-width: 901px) { .comparar .linha { white-space: nowrap } .comp-legenda p { justify-self: end } }
+html:not(.js) :is(.puxador, .fases, .antes) { display: none }
+@media (max-width: 900px) {
+  .modelo { display: block; padding-top: 96px } .modelo canvas { position: relative; height: 60svh; margin: 0 calc(-1 * var(--lado)); width: calc(100% + 2 * var(--lado)); max-width: none } .modelo-texto, .painel { width: auto; min-width: 0 }
+  .modelo { display: flex; flex-direction: column; gap: 12px } .modelo-texto { order: -1 } .maquete-foto { position: static; width: 100%; transform: none } .js .modelo:not(.sem3d) .maquete-foto { display: none }
+  .modelo h2 { font-size: clamp(34px, 9vw, 72px) } .sistemas { gap: 0 18px } .painel .botao { flex: 1 }
+  .comp-legenda { grid-template-columns: 1fr; gap: 14px }
+}
+@media (max-aspect-ratio: 1/1) { .comp-quadro { height: 78svh } .comp-quadro img { object-position: 50% 100% } }
+
+/* contato sempre à mão */
+.atalho { position: fixed; right: max(18px, env(safe-area-inset-right)); bottom: max(18px, env(safe-area-inset-bottom)); z-index: 30; width: 58px; height: 58px; display: grid; place-items: center; background: var(--terra); color: var(--papel); box-shadow: 0 6px 22px rgb(20 20 24 / .28); opacity: 0; visibility: hidden; transform: translateY(16px); transition: opacity .4s, transform .5s var(--sai), visibility 0s .5s, background-color .25s }
+.atalho.ver { opacity: 1; visibility: visible; transform: none; transition: opacity .4s, transform .5s var(--sai), background-color .25s } .atalho svg { width: 27px; height: 27px } @media (hover: hover) { .atalho:hover { background: var(--terra-escura) } }
+html:not(.js) .atalho { display: none }
+
+/* portfólio: soma da área, filtros e ficha */
+.area-total strong { display: block; font-size: clamp(34px, 4.6vw, 92px); font-weight: 700; font-stretch: 112%; line-height: 1; letter-spacing: -.02em; font-variant-numeric: tabular-nums } .projetos .fases { margin: -16px 0 clamp(36px, 4vw, 64px) } .projeto[hidden] { display: none }
+.ficha dl { display: flex; flex-wrap: wrap; gap: 12px 34px; margin: 16px 0 0; font-size: 17px } .ficha dt { color: #5d5650; font-size: 15px } .ficha dd { margin: 0; font-weight: 600 }
+.vago dd { font-weight: 450; color: #6a635c }

@@ -52,10 +52,22 @@ export function obra({ calmo, irPara, ScrollTrigger }) {
   function pintar(im, q) {
     const c = fita.recorte, x = q.x + q.w * c, w = q.w * (1 - c), iw = im.width || im.naturalWidth
     ctx.drawImage(im, x, q.y, w, q.h)
-    // o céu continua para cima e a rua para baixo, espelhados
+    // a rua continua para baixo, espelhada
     const ih = im.height || im.naturalHeight, e = ih / q.h, baixo = H - q.y - q.h
-    if (q.y > 0) { const s = Math.min(q.y, q.h * .6); ctx.save(); ctx.translate(0, q.y + .5); ctx.scale(1, -q.y / s); ctx.drawImage(im, 0, 0, iw, s * e, x, 0, w, s); ctx.restore() }
     if (baixo > 0) { ctx.save(); ctx.translate(0, q.y + q.h - .5); ctx.scale(1, -1); ctx.drawImage(im, 0, ih - baixo * e, iw, baixo * e, x, -baixo, w, baixo); ctx.restore() }
+  }
+  // acima da imagem o céu continua, sempre a partir do terreno vazio; o topo do quadro se dissolve nele
+  let veu, veuDe
+  function pintarCeu(q) {
+    const im = fita.bmps.get(0); if (q.y <= 0 || !im) return
+    const x = q.x + q.w * fita.recorte, w = q.w * (1 - fita.recorte), e = im.height / q.h, s = Math.min(q.y, q.h * .6), fx = Math.round(im.height * .11)
+    if (veuDe !== im) {
+      veu = document.createElement('canvas'); veu.width = im.width; veu.height = fx; veuDe = im
+      const c = veu.getContext('2d'), g = c.createLinearGradient(0, 0, 0, fx); g.addColorStop(0, '#000'); g.addColorStop(.12, '#000'); g.addColorStop(1, 'transparent')
+      c.drawImage(im, 0, 0); c.globalCompositeOperation = 'destination-in'; c.fillStyle = g; c.fillRect(0, 0, im.width, fx)
+    }
+    ctx.drawImage(veu, x, q.y, w, fx / e)
+    ctx.save(); ctx.translate(0, q.y + .5); ctx.scale(1, -q.y / s); ctx.drawImage(im, 0, 0, im.width, s * e, x, 0, w, s); ctx.restore()
   }
   function quadro() {
     const d = alvo - p
@@ -63,12 +75,13 @@ export function obra({ calmo, irPara, ScrollTrigger }) {
     if (!sujo || !visivel) return
     sujo = false
     let f = quadroEm(p); f += (Math.round(f) - f) * assenta // parado, a imagem assenta em um quadro inteiro
-    if (calmo) f = [0, G - 1, E0 + 32, M1 - 8, FIM].reduce((a, b) => b <= f + 1 ? b : a, 0) // sem movimento contínuo: uma imagem por etapa
+    if (calmo) f = [0, 14, G - 1, E0 + 32, M1 - 8, FIM][Math.max(0, quadros.findLastIndex(t => p >= +t.dataset.de))] // sem movimento contínuo: uma imagem por etapa
     const q = enquadrar(), r = fita.em(f)
     if (r) {
       pintar(r[0], q)
       if (r[1] && r[2] > .02) { ctx.globalAlpha = r[2]; pintar(r[1], q); ctx.globalAlpha = 1 }
       const k = lim((f - FIM + 1.6) / 1.4); if (final && k > 0) { ctx.globalAlpha = k; pintar(final, q); ctx.globalAlpha = 1 }
+      pintarCeu(q)
     }
     svg.style.transform = `translate(${q.x}px, ${q.y}px) scale(${q.w / 2720})`
     svg.style.setProperty('--esc', (q.w / 2720).toFixed(4))

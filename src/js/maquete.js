@@ -83,10 +83,24 @@ function pecas() {
     tubo('eletrica', f, 'x', sx * 9.6, yt + .1, sz * 1.5, 13, .05, t + .02, .03); for (const x of [4.6, 9.4, 14.2]) { tubo('eletrica', f, 'z', sx * x, yt + .1, sz * 6.2, 9.4, .045, t + .032, .03); p(I, 'eletrica', f, sx * x, yt, sz * 7.4, .5, .12, .5, t + .055, .015, 'cresce') }
   }
   for (const x of [8.6, 11.4]) p(I, 'agua', 6, x, y7 + 1, -1, 2.3, 1.9, 2.3, .66, .04, 'sobe', 'tuboy'); tubo('agua', 6, 'x', 9.2, y7 + .2, -2.6, 6, .1, .68, .03)
-  // base de pedra: blocos assentados fiada por fiada
-  for (const [eixo, lado, c, porta] of [['z', 1, 30, [3, 7]], ['z', -1, 30, [-9, -5]], ['x', 1, 22, [-3, 1]], ['x', -1, 22, [4, 7]]]) {
+  // base de pedra: blocos assentados fiada por fiada, com cantos fechados e entradas de borda reta
+  const P0 = .32, FI = .4, NF = 6, PT = P0 + FI * NF, PL = TOP[0] - TH[0]
+  for (const [eixo, lado, c, porta] of [['z', 1, W / 2 - .17, [3.6, 7.6]], ['z', -1, W / 2 - .17, [-7.6, -3.6]], ['x', 1, D / 2 - .67, [-2, 2]], ['x', -1, D / 2 - .67, [3, 7]]]) {
     const q = face(eixo, lado)
-    for (let j = 0; j < 6; j++) { let u = -c / 2 - (j % 2) * .6; while (u < c / 2) { const w = 1 + rnd() * .6, a = Math.max(u, -c / 2), b = Math.min(u + w, c / 2); u += w; if (b - a < .15 || (b > porta[0] && a < porta[1])) continue; q(F, 'pedra', 0, (a + b) / 2, .22 + j * .44, -.42, b - a - .03, .41, .5, .66 + j * .03 + (a + c / 2) / c * .025, .022, 'cai') } }
+    for (const [u0, u1] of [[-c, porta[0]], [porta[1], c]]) {
+      q(F, 'reboco', 0, (u0 + u1) / 2, (P0 + PT) / 2, -.42, u1 - u0 - .06, PT - P0 - .04, .42, .67, .17)
+      for (let j = 0; j < NF; j++) for (let u = u0, k = 0; u < u1 - .01; k++) {
+        let w = k ? 1.05 + rnd() * .5 : j % 2 ? .65 : 1.25; if (u1 - u - w < .55) w = u1 - u
+        q(F, 'pedra', 0, u + w / 2, P0 + (j + .5) * FI, -.42, w - .025, FI - .025, .5, .66 + j * .03 + (u + c) / c * .012, .022, 'cai'); u += w
+      }
+      // faixa de vidro entre a pedra e a laje
+      q(F, 'vidro', 0, (u0 + u1) / 2, (PT + PL) / 2, -.6, u1 - u0, PL - PT, .06, .87, .03, 'cresce')
+      const n = Math.max(1, Math.round((u1 - u0) / 2.2)); for (let i = 0; i <= n; i++) q(F, 'caixilho', 0, u0 + (u1 - u0) * i / n, (PT + PL) / 2, -.57, .08, PL - PT, .12, .86, .02)
+    }
+    const [e0, e1] = porta // entrada envidraçada
+    q(F, 'vidro', 0, (e0 + e1) / 2, (P0 + PL) / 2, -.6, e1 - e0, PL - P0, .06, .87, .03, 'cresce')
+    for (let i = 0; i <= 4; i++) q(F, 'caixilho', 0, e0 + (e1 - e0) * i / 4, (P0 + PL) / 2, -.55, .09, PL - P0, .14, .86, .025)
+    for (const y of [2.6, PL - .05]) q(F, 'caixilho', 0, (e0 + e1) / 2, y, -.55, e1 - e0, .09, .14, .88, .02, 'cresce')
   }
   // paisagismo
   p(T, 'grama', -1, 0, -.2, 0, 44, .12, 37, .9, .05, 'x')

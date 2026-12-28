@@ -1,66 +1,61 @@
 /* compromisso */
-.compromisso { position: relative; background: var(--tinta); color: var(--papel); padding: clamp(110px, 13vw, 230px) var(--lado) clamp(100px, 12vw, 210px) }
-.comp-topo { display: grid; grid-template-columns: 7fr 4fr; gap: clamp(28px, 6vw, 130px); align-items: end }
-.compromisso h2 { font-size: clamp(min(34px, 8.6vw), 5.25vw, 118px); position: relative; z-index: 1 }
-.comp-foto { overflow: hidden; aspect-ratio: 3 / 4; margin-right: calc(-1 * var(--lado)); margin-top: calc(-1 * clamp(40px, 6vw, 110px)) }
-.comp-foto img { width: 100%; height: 116%; max-width: none; object-fit: cover; will-change: transform }
-.pilares { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: clamp(72px, 9vw, 150px) }
-.pilares::before { content: ''; position: absolute; inset: 0 0 auto; height: 12px; background: var(--terra); transform-origin: 0 }
-.pilar { position: relative; padding: 60px clamp(18px, 2.2vw, 44px) 0 clamp(18px, 2vw, 40px) }
-.pilar::before { content: ''; position: absolute; left: 0; top: 12px; bottom: 0; width: 1px; background: var(--linha-clara); transform-origin: 50% 0 }
-.pilar .desenho { width: 100%; max-width: 280px; color: var(--papel) } .pilar .desenho .t { stroke: var(--terra-clara) }
-.pilar h3 { margin-top: clamp(36px, 4vw, 72px); font-size: clamp(20px, 1.85vw, 36px) }
-.pilar p { margin-top: 14px; font-size: clamp(17px, 1.15vw, 20px); color: rgb(249 248 244 / .8); max-width: 20em; padding-bottom: 18px }
-.js .pilares::before { transform: scaleX(0); transition: transform 1.4s var(--entre) } .js .pilar::before { transform: scaleY(0); transition: transform 1.3s .5s var(--entre) }
-.js .pilares.ver::before, .js .ver .pilar::before { transform: none }
+.compromisso { position: relative; background: linear-gradient(100deg, var(--tinta) 55%, #1f1511); color: var(--papel); padding: clamp(84px, 9.5vw, 170px) var(--lado); display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 40px clamp(28px, 3vw, 64px) }
+.comp-topo p { margin-top: 20px; max-width: 15em; font-size: clamp(18px, 1.35vw, 24px); line-height: 1.45 } .comp-topo p::before { content: ''; display: inline-block; width: 18px; height: 2px; margin: 0 12px .3em 0; background: var(--terra-clara) }
+.pilares { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) }
+.pilar { position: relative; padding: 0 clamp(14px, 1.7vw, 38px); text-align: center }
+.pilar::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 1px; background: rgb(216 105 63 / .5); transform-origin: 50% 0 }
+.pilar .desenho { width: clamp(52px, 4.3vw, 80px); margin: 0 auto; color: var(--terra-clara); overflow: visible } .pilar .desenho :is(path, circle) { stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round }
+.pilar h3 { margin-top: 26px; font-size: clamp(15px, 1.06vw, 21px); letter-spacing: 0; text-transform: uppercase }
+.pilar p { margin: 12px auto 0; font-size: clamp(16px, 1.1vw, 20px); line-height: 1.45; color: rgb(249 246 241 / .84); max-width: 17em }
+.js .pilar::before { transform: scaleY(0); transition: transform 1.3s .3s var(--entre) } .js .pilares.ver .pilar::before { transform: none }
 .js :is(.desenho, .reserva) :is(path, circle) { stroke-dasharray: 1.01; stroke-dashoffset: 1.01; transition: stroke-dashoffset 1.8s .35s var(--entre) }
 .js .ver :is(.desenho, .reserva) :is(path, circle) { stroke-dashoffset: 0 }
-.servicos { margin-top: clamp(72px, 8vw, 140px) } .servicos h3 { font-size: clamp(26px, 2.6vw, 48px) }
+.servicos { grid-column: 1 / -1; margin-top: clamp(72px, 8vw, 140px) } .servicos h3 { font-size: clamp(26px, 2.6vw, 48px) }
 .servicos ul { list-style: none; padding: 0; margin-top: 28px } .servicos li { display: grid; grid-template-columns: 5fr 7fr; gap: 8px 40px; padding: 22px 0; border-top: 1px solid var(--linha-clara) }
 
+
 /* projetos */
-.projetos { background: var(--papel); padding: clamp(100px, 12vw, 210px) var(--lado) clamp(100px, 12vw, 210px) }
-.proj-topo { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 24px 60px; margin-bottom: clamp(48px, 6vw, 110px) }
-.projetos h2 { font-size: clamp(42px, 7.4vw, 158px); line-height: .95 }
-.proj-topo p { max-width: 23em }
-.galeria { display: grid; grid-template-columns: repeat(12, 1fr); gap: clamp(56px, 7vw, 130px) clamp(20px, 3vw, 60px); align-items: start }
-.projeto:nth-child(4n+1) { grid-column: 1 / 8 } .projeto:nth-child(4n+2) { grid-column: 8 / 13; margin-top: clamp(0px, 11vw, 220px) }
-.projeto:nth-child(4n+3) { grid-column: 1 / 6 } .projeto:nth-child(4n) { grid-column: 6 / 13; margin-top: clamp(0px, 6vw, 120px) }
-.projeto figure { position: relative; overflow: hidden; aspect-ratio: 4 / 3; background: var(--areia) } .projeto:nth-child(4n+2) figure { aspect-ratio: 4 / 5 }
+.projetos { background: var(--creme); padding: clamp(80px, 8.5vw, 150px) var(--lado); display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 4fr); gap: 40px clamp(28px, 3.4vw, 72px); align-items: start }
+.proj-topo p { margin-top: 18px; max-width: 18em; font-size: clamp(17px, 1.25vw, 22px); line-height: 1.45 } .proj-topo .botao { margin-top: 26px; --hf: var(--terra); --ht: var(--papel); box-shadow: inset 0 0 0 1px rgb(168 71 43 / .6) }
+.galeria { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(28px, 3vw, 56px) clamp(8px, .8vw, 16px); align-items: start }
+.projeto figure { position: relative; overflow: hidden; aspect-ratio: 4 / 3; background: #ecdcca }
 .projeto figure img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--sai) }
-.reserva { position: absolute; inset: 9% 9% 15%; width: 82%; height: 76%; color: #5d5650; transition: transform 1.2s var(--sai) }
-.projeto figcaption { position: absolute; left: 20px; bottom: 16px; font-size: 15px; font-weight: 550; color: #4d4640 }
-.ficha { padding-top: 20px } .ficha h3 { font-size: clamp(22px, 2vw, 38px) } .ficha p { margin-top: 8px; font-size: 17px }
-.vago h3 { color: #6a635c } .dados { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; color: #5d5650 } .dados i { width: 5px; height: 5px; background: var(--terra) }
+.projeto.extra { display: none } .galeria.tudo .extra { display: block }
+.reserva { position: absolute; inset: 9% 9% 17%; width: 82%; height: 74%; color: #6a5a4e; transition: transform 1.2s var(--sai) }
+.projeto figcaption { position: absolute; left: 18px; bottom: 13px; font-size: 15px; font-weight: 500; color: #594a3f }
+.ficha { padding-top: 18px } .ficha h3 { font-size: clamp(19px, 1.45vw, 27px) } .ficha p { margin-top: 8px; font-size: 16px }
 @media (hover: hover) { .projeto:hover img, .projeto:hover .reserva { transform: scale(1.03) } }
 
 /* contato */
-.contato { position: relative; height: 230vh; background: #0d111e; color: var(--papel) }
+.contato { position: relative; height: 230vh; background: var(--tinta); color: var(--papel) }
 .contato-palco { position: sticky; top: 0; height: 100vh; height: 100svh; min-height: 560px; overflow: hidden }
 .contato-fotos, .contato-fotos picture { position: absolute; inset: 0 }
-.contato-fotos { will-change: transform } .contato-fotos img { width: 100%; height: 100%; object-fit: cover; object-position: 40% 100% }
+.contato-fotos { will-change: transform } .contato-fotos img { width: 100%; height: 100%; object-fit: cover; object-position: 12% 100% }
 .contato .veu { background: linear-gradient(80deg, rgb(10 11 18 / .72) 8%, rgb(10 11 18 / .3) 38%, transparent 58%) }
 .contato-texto { position: absolute; left: var(--lado); bottom: clamp(48px, 11svh, 130px); width: max-content; max-width: 62vw }
-.contato h2 { font-size: clamp(30px, min(3vw, 6.6svh), 72px) }
-.contato p { margin: clamp(18px, 3svh, 32px) 0 clamp(26px, 4.6svh, 48px); max-width: 26em; font-size: clamp(17px, 1.3vw, 22px) }
+.contato h2 { font-size: clamp(30px, min(2.55vw, 6svh), 62px) }
+.contato p { margin: clamp(18px, 3svh, 32px) 0 clamp(26px, 4.6svh, 48px); max-width: 24em; font-size: clamp(17px, 1.3vw, 22px) }
 @media (prefers-reduced-motion: reduce) { .contato { height: auto } }
 html:not(.js) .contato { height: auto }
 
 /* rodapé */
-.rodape { background: var(--tinta); color: var(--papel); padding: clamp(56px, 6vw, 100px) var(--lado) 34px; display: grid; grid-template-columns: 1fr auto auto; gap: 48px clamp(48px, 8vw, 160px) }
-.rod-marca { display: flex; align-items: center; gap: 20px; width: fit-content } .rod-marca img { width: auto; height: 74px } .rod-marca img + img { height: 54px }
-.rodape nav, .rod-contato { display: grid; align-content: start }
-.rodape nav a, .rod-contato a { padding: 10px 0; text-decoration: none; width: fit-content; background: linear-gradient(currentColor, currentColor) 100% calc(100% - 8px) / 0 1px no-repeat; transition: background-size .5s var(--sai) }
-@media (hover: hover) { .rodape nav a:hover, .rod-contato a:hover { background-size: 100% 1px; background-position: 0 calc(100% - 8px) } }
-.rod-fim { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 40px; padding-top: 26px; border-top: 1px solid var(--linha-clara); font-size: 15px; color: rgb(249 248 244 / .74) }
+.rodape { background: var(--tinta); color: var(--papel); padding: clamp(36px, 3.4vw, 60px) var(--lado) 26px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 28px clamp(28px, 4vw, 80px); border-top: 1px solid rgb(216 105 63 / .22) }
+.rod-marca { display: flex; align-items: center; gap: 14px } .rod-marca img { width: auto; height: 62px } .rod-marca img + img { height: 44px }
+.rodape nav { display: flex; flex-wrap: wrap; gap: 4px clamp(22px, 2.8vw, 54px) }
+.rodape nav a { padding: 11px 0; text-decoration: none; background: linear-gradient(currentColor, currentColor) 100% calc(100% - 8px) / 0 1px no-repeat; transition: background-size .5s var(--sai) }
+@media (hover: hover) { .rodape nav a:hover { background-size: 100% 1px; background-position: 0 calc(100% - 8px) } .rod-redes a:hover { color: var(--terra-clara) } }
+.rod-redes { display: flex; gap: 8px } .rod-redes a { display: grid; place-items: center; width: 46px; height: 46px; transition: color .25s } .rod-redes .icone { width: 27px; height: 27px }
+.rod-lema { padding-left: clamp(20px, 2.6vw, 48px); border-left: 1px solid var(--terra-clara); color: #f3c4a8; font-size: 16px; line-height: 1.5 }
+.rod-fim { flex-basis: 100%; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 40px; padding-top: 20px; border-top: 1px solid rgb(249 246 241 / .14); font-size: 15px; color: rgb(249 246 241 / .7) }
 
-@media (max-width: 1000px) { .pilares { grid-template-columns: 1fr 1fr } .pilar:nth-child(n+3) { padding-top: 56px } }
+@media (max-width: 1100px) { .compromisso, .projetos { grid-template-columns: minmax(0, 1fr) } .proj-topo p, .comp-topo p { max-width: 26em } }
+@media (max-width: 900px) { .pilares { grid-template-columns: 1fr 1fr; gap: 44px 0 } .pilar:nth-child(odd)::before { content: none } }
 @media (max-width: 760px) {
-  .comp-topo { grid-template-columns: 1fr } .comp-foto { margin: 0 calc(-1 * var(--lado)) 0 18vw; aspect-ratio: 4 / 5 }
-  .galeria { display: grid; grid-template-columns: 1fr } .galeria .projeto { grid-column: 1; margin-top: 0 }
-  .rodape { grid-template-columns: 1fr; gap: 34px } .rod-marca img { height: 60px } .rod-marca img + img { height: 44px }
+  .pilares { grid-template-columns: 1fr 1fr; gap: 44px 0 } .pilar { padding: 0 14px } .pilar:nth-child(odd)::before { content: none } .pilar p { font-size: 16px } .pilar h3 { font-size: clamp(13.5px, 3.75vw, 18px) }
+  .galeria { grid-template-columns: 1fr; gap: 16px }
+  .rodape { flex-direction: column; align-items: flex-start } .rod-redes { margin-left: -10px }
+  .servicos li { grid-template-columns: 1fr }
 }
-@media (max-width: 560px) { .pilares { grid-template-columns: 1fr } .pilar { padding: 44px 0 0 22px } .pilar .desenho { max-width: 230px } .pilar h3 { margin-top: 26px } .servicos li { grid-template-columns: 1fr } }
 @media (max-aspect-ratio: 1/1) {
   .contato .veu { background: linear-gradient(0deg, rgb(10 11 18 / .95) 22%, rgb(10 11 18 / .7) 42%, transparent 66%) }
   .contato-fotos picture { bottom: 26% } .contato-fotos img { object-position: 52% 100% }

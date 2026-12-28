@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass.js'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
+import { criarMateriais, TAM } from './materiais.js'; import { ceuFino, brilhoSol } from './ceu.js'
 import { WebGLPathTracer, DenoiseMaterial } from 'three-gpu-pathtracer'
 
 // Câmera recuperada da foto pronto.png (2720x1530)
@@ -99,15 +100,16 @@ const TILE = { concrete: 3, brick: 2.4, stone: 0, earth: 9, campo: 6, wood: 1.5,
 // ---------- peças
 let bag
 const add = (m, g) => (bag[m] ??= []).push(g)
+const sorte = rng(77)
 function box(m, x0, x1, y0, y1, z0, z1) {
   if (x1 - x0 < .004 || y1 - y0 < .004 || z1 - z0 < .004) return
   const g = new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0); g.translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2)
   const p = g.attributes.position, n = g.attributes.normal, uv = g.attributes.uv
-  const tu = m === 'stone' ? 5.4 : TILE[m], tv = m === 'stone' ? 1.35 : TILE[m]
+  const T = noite && TAM[m] || TILE[m], tu = m === 'stone' ? 5.4 : T, tv = m === 'stone' ? 1.35 : T, du = noite ? sorte() : 0, dv = noite ? sorte() : 0 // cada peça pega outro pedaço da textura
   for (let i = 0; i < p.count; i++) {
     const ax = Math.abs(n.getX(i)), ay = Math.abs(n.getY(i))
     const a = ax > .5 ? p.getZ(i) : p.getX(i), b = ay > .5 ? p.getZ(i) : p.getY(i)
-    uv.setXY(i, a / tu, b / tv)
+    uv.setXY(i, a / tu + du, b / tv + dv)
   }
   add(m, g)
 }
@@ -126,7 +128,8 @@ function terrain() {
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i), z = p.getZ(i)
     let h = .05 * Math.sin(x * 1.7 + z * .8) + .04 * Math.sin(z * 2.9 - x * 1.1) + .03 * Math.sin(x * 5.3) * Math.sin(z * 4.7)
-    p.setY(i, h - .06); uv.setXY(i, x / 9, z / 9)
+    if (noite) h = h * .8 + .075 * Math.sin(x * .43 + 1.3) * Math.sin(z * .37 + .4) + .05 * Math.sin(x * .9 - z * .6)
+    p.setY(i, h - .06); uv.setXY(i, x / (noite ? TAM.earth : 9), z / (noite ? TAM.earth : 9))
   }
   g.computeVertexNormals(); add('earth', g)
 }
@@ -263,7 +266,7 @@ function scaffold(k) {
   run(L, (a, y, o) => [-o, y, -a]); run(R, (a, y, o) => [a, y, o])
   for (let y = 4; y <= H; y += 4) { box('wood', -1.4, -.5, y, y + .05, -L, 0); box('wood', 0, R, y, y + .05, .5, 1.4) }
 }
-export let noite = false, giroFixo = null
+export let noite = false, giroFixo = null; let envHDR, lampadas = [], MN
 // g: terreno e fundação 0..1  s: estrutura 0..1  m: alvenaria 0..1
 export function state(s, m, g = 1) {
   bag = {}; terrain(); yard(m, g); capim(clamp(g / .32))
@@ -319,16 +322,34 @@ export function state(s, m, g = 1) {
     if (st > 0) { box('stone', .1, .5, 0, st, zAt(1591, .1), -.1); box('stone', .1, .5, 0, st, zAt(990, .1), zAt(1379, .1)); box('stone', .1, xAt(2227, -.1), 0, st, -.5, -.1); box('stone', xAt(2400, -.1), xAt(2590, -.1), 0, st * .9, -.5, -.1) }
   }
   const scene = new THREE.Scene()
-  for (const k in bag) { const g = mergeGeometries(bag[k].map(g => { const q = g.index ? g.toNonIndexed() : g; return q })); g.applyMatrix4(site); scene.add(new THREE.Mesh(g, M[k])) }
+  for (const k in bag) { const g = mergeGeometries(bag[k].map(g => { const q = g.index ? g.toNonIndexed() : g; return q })); g.applyMatrix4(site); scene.add(new THREE.Mesh(g, noite ? MN[k] || M[k] : M[k])) }
   const sun = new THREE.DirectionalLight('#ffd9ae', 4.9); sun.position.set(-8.5, 4.3, 4.6); sun.target.position.set(0, 0, 0); scene.add(sun, sun.target)
   scene.environment = env; scene.environmentIntensity = 1
   if (noite) {
-    sun.color.set('#8ea6d8'); sun.intensity = .1; scene.environment = envNoite; scene.environmentIntensity = .5
-    const luz = (x, y, z, w, h, i, cor = '#ffbe78') => { const l = new THREE.RectAreaLight(cor, i, w, h); l.position.copy(world(x, y, z)); l.lookAt(world(x, y - 5, z + .001)); scene.add(l) }
-    const lam = []; const Q = [[5, -5], [5, -15], [5, -23], [17, -5], [29, -5]]
-    for (let f = 0; f < N; f++) { const y = TOP[f] - TH[f] - .12; if (s < (f + .95) * span) continue; for (const [x, z] of Q) { if ((f * 3 + Math.abs(x + z)) % 5 === 1) continue; luz(x, y, z, 1.2, 1.8, 46 + (f * 7 + Math.abs(z)) % 5 * 10); const b = new THREE.BoxGeometry(.18, .06, 1.2); b.translate(x, y + .07, z); lam.push(b) } }
+    sun.visible = false; scene.environment = envHDR ??= ceuHDR(); scene.environmentIntensity = 1.5
+    // refletores grandes: a borda da sombra fica suave
+    const area = (de, para, w, h, i, cor) => { const l = new THREE.RectAreaLight(cor, i, w, h); l.position.copy(world(...de)); l.lookAt(world(...para)); scene.add(l) }
+    area([-30, 17, 22], [6, 5, -8], 16, 10, 5, '#b4c0e8'); area([34, 15, 24], [16, 6, -4], 12, 9, 4.6, '#e9b79c')
+    area([-7, 8.5, 9], [5, 2, -6], 2.8, 2, 105, '#ffd6a6'); area([25, 6.5, 8], [17, 6, -3], 2.4, 1.6, 60, '#ffd0a0')
+    const lam = []; lampadas = []; const Q = [[5, -5], [5, -15], [5, -23], [17, -5], [29, -5]]
+    for (let f = 0; f < N; f++) { const y = TOP[f] - TH[f] - .16; if (s < (f + .95) * span) continue
+      for (const [x, z] of Q) { const n = (f * 3 + Math.abs(x + z)) % 5; if (n === 1) continue; const i = [60, 0, 78, 92, 70][n]; area([x, y, z], [x, y - 5, z + .001], 1.8, .5, i * 1.35, n === 3 ? '#ffc98c' : '#ffb871'); const b = new THREE.BoxGeometry(.26, .07, 1.8); b.translate(x, y + .07, z); lam.push(b); const w = world(x, y, z); lampadas.push([w.x, w.y, w.z, i / 80]) } }
     if (lam.length) { const b = mergeGeometries(lam); b.applyMatrix4(site); scene.add(new THREE.Mesh(b, M.lamp)) }
-    const sp = new THREE.SpotLight('#ffd3a0', 900, 60, .8, .9, 2); sp.position.copy(world(-9, 9, 6)); sp.target.position.copy(world(4, 1, -6)); scene.add(sp, sp.target)
+    // água nas partes baixas do terreno, meio-fio e rua molhada: refletem o prédio
+    const chapa = (m, y, x0, x1, z0, z1) => { const g = new THREE.PlaneGeometry(x1 - x0, z1 - z0); g.rotateX(-Math.PI / 2); g.translate((x0 + x1) / 2, y, (z0 + z1) / 2); g.applyMatrix4(site); scene.add(new THREE.Mesh(g, m)) }
+    chapa(MN.agua, -.115, -30, 60, -60, 20)
+    const guia = [[-700, 1396], [560, 1413], [960, 1452], [1240, 1462], [1420, 1478], [1510, 1484], [1650, 1482], [1820, 1488], [2110, 1496], [2180, 1490], [2560, 1441], [2720, 1423], [4300, 1392]].map(([X, Y]) => { const d = F * CAMH / (Y - HY); return [(X - CX) / F * d, d] })
+    const P = [], U = [], I = [], alto = .13 - CAMH, base = .02 - CAMH; guia.forEach(([x, d], i) => { for (const [e, y] of [[0, base], [.02, alto], [.17, alto], [.19, alto - .16]]) { P.push(x, y, -(d + e)); U.push(x / 2, (y + d + e) / 2) } if (i) for (let q = 0; q < 3; q++) { const a = (i - 1) * 4 + q, b = i * 4 + q; I.push(a, b, a + 1, b, b + 1, a + 1) } })
+    const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); gg.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); gg.setIndex(I); const gs = gg.toNonIndexed(); gs.computeVertexNormals(); scene.add(new THREE.Mesh(gs, MN.concrete))
+    const V = [], T = []; const tri = (...q) => q.forEach(([x, z]) => { V.push(x, .03 - CAMH, z); T.push((x * .86 + z * .5) / TAM.rua, (z * .86 - x * .5) / TAM.rua) })
+    for (let i = 1; i < guia.length; i++) { const [a, da] = guia[i - 1], [b, db] = guia[i]; tri([a, -da], [a, 6], [b, -db]); tri([b, -db], [a, 6], [b, 6]) }
+    const gr = new THREE.BufferGeometry(); gr.setAttribute('position', new THREE.Float32BufferAttribute(V, 3)); gr.setAttribute('uv', new THREE.Float32BufferAttribute(T, 2)); gr.computeVertexNormals(); scene.add(new THREE.Mesh(gr, MN.rua))
+    // poças de contorno irregular sobre os blocos; a maior fica diante do prédio e espelha a estrutura
+    const sp = rng(41), PV = []; for (const [X, d, R] of [[1830, 13.1, 2.35], [1290, 14.4, 1.7], [2420, 13.7, 1.6]]) { const cx = (X - CX) / F * d, pt = a => { const k = R * (1 + .16 * Math.sin(a * 2 + X) + .12 * Math.sin(a * 5 + 1) + .06 * Math.sin(a * 13 + X)); return [cx + Math.cos(a) * k * 1.35, .037 - CAMH, -(d + Math.sin(a) * k * .8)] }; for (let a = 0; a < 90; a++) PV.push(cx, .037 - CAMH, -d, ...pt(a / 90 * Math.PI * 2), ...pt((a + 1) / 90 * Math.PI * 2)) }
+    for (let q = 0; q < 30; q++) { const d = 14.6 + sp() ** 1.5 * 20, X = -300 + sp() * 3300, R = .35 + sp() ** 2 * 2.1, lim = guia.findIndex(([x]) => x > (X - CX) / F * d), [xa, da] = guia[Math.max(0, lim - 1)], [xb, db] = guia[Math.max(1, lim)], cx = (X - CX) / F * d, borda = da + (db - da) * (cx - xa) / (xb - xa) - .4; if (d + R * .5 > borda) continue
+      const f1 = sp() * 6, f2 = sp() * 6, pt = a => { const k = R * (1 + .24 * Math.sin(a * 2 + f1) + .16 * Math.sin(a * 5 + f2)); return [cx + Math.cos(a) * k * 1.5, .036 - CAMH, -(d + Math.sin(a) * k * .75)] }
+      for (let a = 0; a < 120; a++) PV.push(cx, .036 - CAMH, -d, ...pt(a / 120 * Math.PI * 2), ...pt((a + 1) / 120 * Math.PI * 2)) }
+    const gp = new THREE.BufferGeometry(); gp.setAttribute('position', new THREE.Float32BufferAttribute(PV, 3)); gp.setAttribute('uv', new THREE.Float32BufferAttribute(PV.flatMap((q, i) => i % 3 === 1 ? [] : [q / 3]), 2)); gp.computeVertexNormals(); scene.add(new THREE.Mesh(gp, MN.agua))
   }
   return scene
 }
@@ -345,7 +366,19 @@ const env = (() => {
   const t = new THREE.DataTexture(d, w, h, THREE.RGBAFormat, THREE.FloatType); t.mapping = THREE.EquirectangularReflectionMapping; t.minFilter = t.magFilter = THREE.LinearFilter; t.wrapS = THREE.RepeatWrapping; t.needsUpdate = true; return t
 })()
 
-const envNoite = (() => { const d = new Float32Array(64 * 32 * 4); for (let j = 0; j < 32; j++) for (let i = 0; i < 64; i++) { const el = (j / 32 - .5) * Math.PI, y = Math.sin(el), w = Math.pow(1 - Math.abs(y), 6), c = y < 0 ? [.05, .04, .035] : [.2 + .75 * w, .27 + .34 * w, .46 + .1 * w]; d.set([...c, 1], (j * 64 + i) * 4) } const t = new THREE.DataTexture(d, 64, 32, THREE.RGBAFormat, THREE.FloatType); t.mapping = THREE.EquirectangularReflectionMapping; t.minFilter = t.magFilter = THREE.LinearFilter; t.wrapS = THREE.RepeatWrapping; t.needsUpdate = true; return t })()
+// céu HDR: a mesma pintura do fundo da página, em luz linear e com o clarão do pôr do sol acima de 1
+function ceuHDR() {
+  const w = 1536, h = 768, d = new Float32Array(w * h * 4)
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+    const el = ((j + .5) / h - .5) * Math.PI, az = ((i + .5) / w - .5) * Math.PI * 2, x = Math.cos(az), z = Math.sin(az), fr = Math.max(-z, .22), at = clamp((-z + .25) / .6)
+    let c = [.012, .011, .013]
+    if (el > -.02) { const u = .5 + clamp(x / fr * F / 2720, -1.1, 1.1), v = Math.max(0, (HY - F * Math.tan(Math.min(1.5, Math.max(0, el))) / Math.max(.5, -z)) / 1530), q = ceuFino(u, v), g = -z > 0 ? brilhoSol(u, v) : 0; c = q.map((t, k) => Math.pow(t / 255, 2.2) * (1 + g) * [mixa(.42, 1, at), mixa(.5, 1, at), mixa(.8, 1, at)][k]) }
+    const copa = .062 + .02 * Math.sin(az * 9 + 1) + .012 * Math.sin(az * 31) + .008 * Math.sin(az * 83); if (el > -.02 && el < copa) c = [.012, .012, .011] // linha de árvores
+    d.set([...c, 1], (j * w + i) * 4)
+  }
+  const t = new THREE.DataTexture(d, w, h, THREE.RGBAFormat, THREE.FloatType); t.mapping = THREE.EquirectangularReflectionMapping; t.minFilter = t.magFilter = THREE.LinearFilter; t.wrapS = THREE.RepeatWrapping; t.needsUpdate = true; return t
+}
+const mixa = (a, b, t) => a + (b - a) * t
 
 let renderer, pt
 const dn = new DenoiseMaterial({ transparent: false, blending: THREE.NoBlending }); const quad = new FullScreenQuad(dn)
@@ -362,7 +395,29 @@ async function shot(scene, spp, cam = camera) {
   dn.map = pt.target.texture; renderer.setRenderTarget(null); renderer.autoClear = true; quad.render(renderer)
   return renderer.domElement.toDataURL('image/png')
 }
-window.api = {
+// abertura em HDR: luz, oclusão de ambiente e profundidade, lidas em ponto flutuante
+const ALT = 1640 // altura em pixels da foto: 110 a mais de rua que a imagem original
+let lido
+const camNoite = () => { const c = camera.clone(); c.setViewOffset(2720, 2686, 0, 0, 2720, ALT); c.updateProjectionMatrix(); c.updateMatrixWorld(); return c }
+async function hdr(passe, s, giro, spp, w) {
+  const info = {}, h = Math.round(w * ALT / 2720); renderer.setSize(w, h); pt = null; noite = true; giroFixo = giro; MN ??= criarMateriais(); const sc = state(s, 0, 1), cam = camNoite(), T = () => new THREE.WebGLRenderTarget(w, h, { type: THREE.FloatType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }), alvo = T()
+  if (passe === 'albedo' || passe === 'normal') { // guias para limpar o ruído sem perder textura
+    alvo.samples = 4; const c = new Map(); sc.traverse(o => { if (!o.isMesh) return; const m = o.material; if (!c.has(m)) c.set(m, passe === 'albedo' ? new THREE.MeshBasicMaterial({ map: m.map, color: m === M.lamp ? '#fff' : m.color, side: m.side }) : new THREE.MeshNormalMaterial({ normalMap: m.normalMap, side: m.side })); o.material = c.get(m); if (m.normalMap) c.get(m).normalScale?.copy(m.normalScale) })
+    sc.environment = null; for (const m of [M, MN]) for (const q of Object.values(m)) if (q.map) q.map.anisotropy = q.normalMap ? (q.normalMap.anisotropy = 16) : 16; renderer.setRenderTarget(alvo); renderer.setClearColor(0, 0); renderer.clear(); renderer.render(sc, cam); renderer.setRenderTarget(null)
+  } else if (passe === 'prof') {
+    const m = new THREE.ShaderMaterial({ side: THREE.DoubleSide, vertexShader: 'varying float d; void main(){ vec4 p = modelViewMatrix * vec4(position,1.); d = -p.z; gl_Position = projectionMatrix * p; }', fragmentShader: 'varying float d; void main(){ gl_FragColor = vec4(d,d,d,1.); }' })
+    sc.environment = null; sc.overrideMaterial = m; renderer.setRenderTarget(alvo); renderer.setClearColor(0, 0); renderer.clear(); renderer.render(sc, cam); renderer.setRenderTarget(null)
+  } else {
+    if (passe === 'oclusao') { const b = new THREE.MeshStandardMaterial({ color: '#fff', roughness: 1 }), e = new Float32Array(8 * 4 * 4).fill(1), t = new THREE.DataTexture(e, 8, 4, THREE.RGBAFormat, THREE.FloatType); t.mapping = THREE.EquirectangularReflectionMapping; t.needsUpdate = true; const fora = []; sc.traverse(o => { if (o.isMesh) o.material = b; if (o.isLight) fora.push(o) }); fora.forEach(o => o.removeFromParent()); sc.environment = t; sc.environmentIntensity = 1; sc.updateMatrixWorld() }
+    pt = new WebGLPathTracer(renderer); pt.bounces = passe === 'oclusao' ? 1 : 6; pt.tiles.set(3, 3); pt.renderToCanvas = false; pt.rasterizeScene = false; pt.dynamicLowRes = false; pt.fadeDuration = 0; pt.minSamples = 1; pt.renderDelay = 0; pt.filterGlossyFactor = .35; pt.textureSize.set(2048, 2048)
+    sc.background = null; pt.setScene(sc, cam); let i = 0; const t0 = performance.now(); while (pt.samples < spp) { pt.renderSample(); if (++i % 9 === 0) await new Promise(r => setTimeout(r)) }
+    info.ms = Math.round(performance.now() - t0)
+    const f = new DenoiseMaterial({ transparent: false, blending: THREE.NoBlending, toneMapped: false }); f.sigma = passe === 'oclusao' ? 1.6 : .01; f.threshold = .06; f.kSigma = 1; f.map = pt.target.texture; const q = new FullScreenQuad(f); renderer.setRenderTarget(alvo); q.render(renderer); renderer.setRenderTarget(null)
+  }
+  lido = new Float32Array(w * h * 4); renderer.readRenderTargetPixels(alvo, 0, 0, w, h, lido); alvo.dispose(); pt = null; sc.traverse(o => o.geometry?.dispose()); return { w, h, lampadas, ...info }
+}
+const pedaco = (a, n) => { const b = new Uint8Array(lido.buffer, a, Math.min(n, lido.byteLength - a)); let t = ''; for (let i = 0; i < b.length; i += 32768) t += String.fromCharCode(...b.subarray(i, i + 32768)); return btoa(t) }
+window.api = { hdr, pedaco,
   tamanho: (w, h) => { renderer.setSize(w, h); pt = null },
   init, async frame(s, m, spp, g = 1, o = {}) { noite = !!o.noite; giroFixo = o.giro ?? null; const sc = state(s, m, g); let cam; if (o.cam) { cam = new THREE.PerspectiveCamera(o.cam.fov, renderer.domElement.width / renderer.domElement.height, .1, 500); cam.position.copy(world(...o.cam.de)); cam.lookAt(world(...o.cam.para)); cam.updateMatrixWorld() } const u = await shot(sc, spp, cam); sc.traverse(o => o.geometry?.dispose()); return u },
   // geometria útil para máscaras e para o desenho em linhas

@@ -1,44 +1,58 @@
-// Luz de anoitecer: abertura (estrutura iluminada, em camadas) e encerramento (prédio pronto, aceso)
-import sharp from 'sharp'; import { fundo, W, H } from './compor.mjs'; import fs from 'fs'
+// Luz de anoitecer: estrutura iluminada (comparador) e encerramento (prédio pronto, aceso)
+import sharp from 'sharp'; import { fundo, W, H } from './compor.mjs'; import fs from 'fs'; import { limpar } from './limpar.mjs'; import { ceuFino as ceu, SOL } from './ceu.js'
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), sm = (a, b, x) => { x = cl((x - a) / (b - a)); return x * x * (3 - 2 * x) }, mix = (a, b, t) => a + (b - a) * t
 const interp = (P, x) => { if (x <= P[0][0]) return P[0][1]; for (let i = 1; i < P.length; i++) if (x <= P[i][0]) { const [a, b] = P[i - 1], [c, d] = P[i]; return b + (d - b) * (x - a) / (c - a) } return P.at(-1)[1] }
 const curb = [[560, 1413], [960, 1452], [1240, 1462], [1420, 1478], [1510, 1484], [1650, 1482], [1820, 1488], [2110, 1496], [2180, 1490], [2560, 1441], [2720, 1423]]
-// nuvens em faixas
 const hash = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s) }
-const vn = (x, y) => { const i = Math.floor(x), j = Math.floor(y), u = sm(0, 1, x - i), v = sm(0, 1, y - j); return mix(mix(hash(i, j), hash(i + 1, j), u), mix(hash(i, j + 1), hash(i + 1, j + 1), u), v) }
-const fbm = (x, y) => { let s = 0, a = .5; for (let k = 0; k < 6; k++) { s += a * vn(x, y); x = x * 2.03 + 7; y = y * 2.03 + 3; a *= .5 } return s }
-const TOM = [[0, [13, 17, 30]], [.35, [28, 34, 54]], [.6, [66, 56, 72]], [.76, [140, 82, 72]], [.86, [205, 122, 78]], [.93, [232, 158, 96]], [1, [236, 172, 112]]]
-export function ceu(u, v) { // u, v em 0..1 da imagem; horizonte perto de v = .8
-  const e = cl(v / .82), lado = 1 - .42 * sm(.1, 1, u), k = cl(e * (.8 + .2 * lado))
-  const c = [0, 1, 2].map(i => interp(TOM.map(([t, q]) => [t, q[i]]), k))
-  const n = fbm(u * 3.2 + v * 1.4 + 4, v * 13 - u * 1.6), f = sm(.46, .74, n) * sm(.02, .5, e)
-  const luz = [mix(60, 246, sm(.45, .95, e) * lado), mix(56, 150, sm(.45, .95, e) * lado), mix(80, 104, sm(.4, .95, e))]
-  return c.map((x, i) => mix(x * mix(1, .8, sm(.5, .9, e) * (1 - lado)), luz[i], f * .55))
-}
 const ruido = (x, y) => (hash(x * .37, y * .73) - .5) * 3
 
-export async function abertura(saida) {
-  const w = 2400, h = 1350, k = 2720 / w
-  const bg = await sharp(fundo, { raw: { width: W, height: H, channels: 4 } }).resize(w, h).raw().toBuffer(), r = await sharp('midia/render/v-noite.png').resize(w, h).ensureAlpha().raw().toBuffer()
-  const S = Buffer.alloc(w * h * 3), C = Buffer.alloc(w * h * 4)
+const ALT = 1640, F0 = 2055, X0 = 1360, Y0 = 1343 // quadro da abertura e câmera, iguais aos de obra.js
+const ler = (pasta, n, w, h) => { const b = fs.readFileSync(`${pasta}/abertura-${n}.f32`), f = new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)), o = new Float32Array(f.length); for (let y = 0; y < h; y++) o.set(f.subarray((h - 1 - y) * w * 4, (h - y) * w * 4), y * w * 4); return o }
+function borra(src, w, h, r) { // três médias móveis aproximam uma gaussiana
+  let a = src; for (let n = 0; n < 3; n++) { const t = new Float32Array(w * h), o = new Float32Array(w * h), k = 1 / (2 * r + 1)
+    for (let y = 0; y < h; y++) { let s = 0; for (let x = -r; x <= r; x++) s += a[y * w + cl(x, 0, w - 1)]; for (let x = 0; x < w; x++) { t[y * w + x] = s * k; s += a[y * w + Math.min(w - 1, x + r + 1)] - a[y * w + Math.max(0, x - r)] } }
+    for (let x = 0; x < w; x++) { let s = 0; for (let y = -r; y <= r; y++) s += t[cl(y, 0, h - 1) * w + x]; for (let y = 0; y < h; y++) { o[y * w + x] = s * k; s += t[Math.min(h - 1, y + r + 1) * w + x] - t[Math.max(0, y - r) * w + x] } } a = o } return a }
+const filme = x => cl((x * (2.51 * x + .03)) / (x * (2.43 * x + .59) + .14))
+// correção de cor: sombras frias, altas-luzes âmbar, contraste e saturação contidos
+function cor(r, g, b, ex) {
+  let c = [r, g, b].map(v => Math.pow(filme(v * ex), 1 / 2.2)); const l = c[0] * .3 + c[1] * .59 + c[2] * .11, so = sm(.42, 0, l), al = sm(.35, .95, l)
+  c = c.map((v, i) => mix(l, v, 1.1) + so * [.006, .008, .034][i] + al * [.018, .002, -.03][i]); return c.map(v => cl(mix(v, v * v * (3 - 2 * v), .22)))
+}
+export async function abertura(saida, pasta = 'midia/render') {
+  const { w, h, lampadas } = JSON.parse(fs.readFileSync(pasta + '/abertura.json')), k = 2720 / w, hf = Math.round(1530 / k)
+  const O = ler(pasta, 'oclusao', w, h), Z = ler(pasta, 'prof', w, h), L = limpar(ler(pasta, 'luz', w, h), ler(pasta, 'albedo', w, h), ler(pasta, 'normal', w, h), Z, w, h, (x, y) => y * k > interp(curb, x * k) + 14)
+  const bg = await sharp(fundo, { raw: { width: W, height: H, channels: 4 } }).resize(w, hf, { fit: 'fill' }).raw().toBuffer(), S = Buffer.alloc(w * h * 3), C = Buffer.alloc(w * h * 4)
   const yh = Math.round(1130 / k), ref = new Float32Array(w)
-  for (let x = 0; x < w; x++) { let s = 0, n = 0; for (let j = -20; j <= 20; j += 4) for (let i = -30; i <= 30; i += 6) { const q = (Math.round(yh + j) * w + cl(x + i, 0, w - 1)) * 4; s += bg[q] + bg[q + 1] + bg[q + 2]; n++ } ref[x] = s / n }
+  for (let x = 0; x < w; x++) { let s = 0, n = 0; for (let j = -20; j <= 20; j += 4) for (let i = -30; i <= 30; i += 6) { const q = (Math.round(yh + j / k) * w + cl(x + i, 0, w - 1)) * 4; s += bg[q] + bg[q + 1] + bg[q + 2]; n++ } ref[x] = s / n }
+  // névoa de luz em meia resolução: espalhamento das lâmpadas, brilho das altas-luzes e raios do pôr do sol
+  const w2 = w >> 1, h2 = h >> 1, V = [0, 1, 2].map(() => new Float32Array(w2 * h2)), B = [0, 1, 2].map(() => new Float32Array(w2 * h2)), M = new Float32Array(w2 * h2)
+  for (let y = 0; y < h2; y++) for (let x = 0; x < w2; x++) {
+    const i = y * w2 + x, I = (y * 2 * w + x * 2) * 4, X = x * 2 * k, Y = y * 2 * k, dx = (X - X0) / F0, dy = (Y0 - Y) / F0, n = Math.hypot(dx, dy, 1), al = L[I + 3], T = (al > .5 && Z[I] > 0 ? Z[I] : 90) * n
+    for (const [px, py, pz, f] of lampadas) { const b = (px * dx + py * dy - pz) / n, h2q = px * px + py * py + pz * pz - b * b, r = Math.sqrt(Math.max(0, h2q) + .12), v = (Math.atan((T - b) / r) + Math.atan(b / r)) / r, yp = b * dy / n - py, dir = yp > 0 ? Math.exp(-yp * 2.6) : 1; V[0][i] += v * f * dir * .027; V[1][i] += v * f * dir * .0162; V[2][i] += v * f * dir * .0082 }
+    for (let q = 0; q < 3; q++) B[q][i] = Math.min(6, Math.max(0, L[I + q] - 1.1)) * al
+    const arv = Y > 1190 ? .0 : 1; M[i] = (1 - al) * arv * Math.exp(-(((X - SOL[0] * 2720) / 760) ** 2 + ((Y - SOL[1] * 1530) / 300) ** 2))
+  }
+  const e = w / 2400, bl = B.map((c, q) => { const f = borra(c, w2, h2, Math.round([7, 6.4, 5.8][q] * e) || 1), g = borra(c, w2, h2, Math.round([42, 36, 30][q] * e)); return f.map((v, i) => v * .1 + g[i] * .3) })
+  let R = borra(M, w2, h2, Math.max(1, Math.round(2 * e))); const sx = SOL[0] * 2720 / k / 2, sy = SOL[1] * 1530 / k / 2, R2 = new Float32Array(w2 * h2)
+  for (let y = 0; y < h2; y++) for (let x = 0; x < w2; x++) { let s = 0, p = 1, t = 0; for (let n = 0; n < 72; n++) { const f = n / 72 * .72, a = Math.round(x + (sx - x) * f), b = Math.round(y + (sy - y) * f); s += R[b * w2 + a] * p; t += p; p *= .975 } R2[y * w2 + x] = s / t * Math.exp(-Math.hypot(x - sx, y - sy) / (620 * e)) }
+  R = borra(R2, w2, h2, Math.max(1, Math.round(2 * e)))
+  const luz = Buffer.alloc(w2 * h2 * 4)
+  for (let i = 0; i < w2 * h2; i++) { const c = [0, 1, 2].map(q => { const v = V[q][i] + bl[q][i] + R[i] * (L[(((i / w2) | 0) * 2 * w + (i % w2) * 2) * 4 + 3] > .5 ? .55 : 1) * [.17, .082, .036][q]; return Math.pow(1 - Math.exp(-v * 1.15), 1 / 1.75) }), a = cl(Math.max(...c), 0, .96); for (let q = 0; q < 3; q++) luz[i * 4 + q] = a > .004 ? cl(c[q] / a * 255, 0, 255) : 0; luz[i * 4 + 3] = cl(a * 255 + (hash(i % w2 * .7, i / w2 * .3) - .5) * 2, 0, 255) }
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-    const i = y * w + x, X = x * k, Y = y * k, c = ceu(x / w, y / h), z = ruido(x, y); for (let q = 0; q < 3; q++) S[i * 3 + q] = cl(c[q] + z, 0, 255)
-    const lum = bg[i * 4] + bg[i * 4 + 1] + bg[i * 4 + 2]; let a = Y < 1165 ? 0 : Math.max(sm(.9, .68, lum / ref[x]), sm(1272, 1290, Y))
-    // chão e árvores ao anoitecer, com o reflexo quente da obra
-    const d = Math.hypot((X - 1750) / 1250, (Y - 1420) / 260), g = Math.pow(cl(1 - d), 1.6), t = Y < 1285 ? [.13, .13, .2] : [.2, .19, .28]
-    const o = [0, 1, 2].map(q => bg[i * 4 + q] * (t[q] + g * [.62, .36, .17][q]))
-    const solo = (1 - sm(interp(curb, X) - 5, interp(curb, X) + 1, Y)) * sm(640, 670, X), b = r[i * 4 + 3] / 255 * solo
-    const at = b + a * (1 - b)
-    for (let q = 0; q < 3; q++) { const l = r[i * 4 + q] / 255, v = 255 * (1 - Math.pow(1 - cl(l), 1.38)); C[i * 4 + q] = at > 0 ? cl((v * b + o[q] * a * (1 - b)) / at, 0, 255) : 0 }
+    const i = y * w + x, X = x * k, Y = y * k, c = ceu(X / 2720, Y / 1530), z = ruido(x, y); for (let q = 0; q < 3; q++) S[i * 3 + q] = cl(c[q] + z, 0, 255)
+    const yb = Math.min(y, hf - 1) * w + x, lum = bg[yb * 4] + bg[yb * 4 + 1] + bg[yb * 4 + 2]; let a = Y < 1165 ? 0 : Math.max(sm(.9, .68, lum / ref[x]), sm(1272, 1290, Y))
+    const d = Math.hypot((X - 1750) / 1250, (Y - 1420) / 260), g = Math.pow(cl(1 - d), 1.6), t = Y < 1285 ? [.13, .13, .2] : [.2, .19, .28], o = [0, 1, 2].map(q => bg[yb * 4 + q] * (t[q] + g * [.5, .29, .14][q]))
+    const b = cl(L[i * 4 + 3]) * Math.max(sm(640, 670, X), sm(1392, 1420, Y)), at = b + a * (1 - b)
+    // oclusão reforça os encontros entre peças; a névoa separa os planos
+    const oc = mix(1, sm(.02, .62, O[i * 4]), .42), nev = 1 - Math.exp(-Math.max(0, Z[i * 4] - 16) * .0021), rgb = cor(...[0, 1, 2].map(q => L[i * 4 + q] * oc * (1 - nev) + nev * [.13, .08, .09][q]), 1.3)
+    const gr = sm(-6, 10, Y - interp(curb, X)) * .3, lg = rgb[0] * .3 + rgb[1] * .59 + rgb[2] * .11; const br = gr / .3 * sm(.4, .8, lg); for (let q = 0; q < 3; q++) rgb[q] = mix(rgb[q], lg, gr * (1 - br)) * mix(1, [.97, .77, .56][q], br)
+    for (let q = 0; q < 3; q++) C[i * 4 + q] = at > 0 ? cl((rgb[q] * 255 * b + o[q] * a * (1 - b)) / at + z * .8, 0, 255) : 0
     C[i * 4 + 3] = at * 255
   }
-  const ceuI = sharp(S, { raw: { width: w, height: h, channels: 3 } }), cena = sharp(C, { raw: { width: w, height: h, channels: 4 } })
-  await ceuI.clone().webp({ quality: 82 }).toFile(`${saida}/ceu.webp`); await cena.clone().webp({ quality: 76, alphaQuality: 90, effort: 6 }).toFile(`${saida}/cena.webp`)
-  const cr = { left: 830, top: 0, width: 1570, height: h }
-  await ceuI.clone().extract(cr).resize({ height: 1000 }).webp({ quality: 78 }).toFile(`${saida}/ceu-m.webp`); await cena.clone().extract(cr).resize({ height: 1000 }).webp({ quality: 74, alphaQuality: 85, effort: 6 }).toFile(`${saida}/cena-m.webp`)
-  return sharp(S, { raw: { width: w, height: h, channels: 3 } }).composite([{ input: await cena.clone().png().toBuffer() }]).png().toBuffer()
+  const nevoa = await sharp(luz, { raw: { width: w2, height: h2, channels: 4 } }).resize(w, h, { fit: 'fill' }).png().toBuffer(), cena = await sharp(C, { raw: { width: w, height: h, channels: 4 } }).png().toBuffer()
+  const tudo = await sharp(S, { raw: { width: w, height: h, channels: 3 } }).composite([{ input: cena }, { input: nevoa }]).png().toBuffer(), im = sharp(await sharp(tudo).extract({ left: 0, top: 0, width: w, height: hf }).png().toBuffer()) // mesmo quadro da foto do prédio pronto
+  await im.clone().webp({ quality: 80, effort: 6 }).toFile(`${saida}/obra-noite.webp`); await im.clone().extract({ left: Math.round(940 / k), top: 0, width: w - Math.round(940 / k), height: hf }).resize({ height: 1000 }).webp({ quality: 76, effort: 6 }).toFile(`${saida}/obra-noite-m.webp`)
+  return tudo
 }
 
 // ---- projeção da câmera (a mesma de obra.js)
@@ -88,4 +102,4 @@ export async function encerramento(saida) {
   await im.clone().resize(2400).webp({ quality: 80 }).toFile(`${saida}/noite.webp`); await im.clone().extract({ left: 940, top: 0, width: 1780, height: 1530 }).resize({ height: 1000 }).webp({ quality: 76 }).toFile(`${saida}/noite-m.webp`)
   return im.jpeg({ quality: 90 }).toBuffer()
 }
-if (process.argv[1].endsWith('noite.mjs') && process.argv[2]) { fs.mkdirSync('public/cenas', { recursive: true }); if (fs.existsSync('midia/render/v-noite.png')) await sharp(await abertura('public/cenas')).resize(1600).jpeg({ quality: 88 }).toFile(process.argv[2] + '/hero.jpg'); await sharp(await encerramento('public/cenas')).resize(1600).toFile(process.argv[2] + '/fim.jpg') }
+if (process.argv[1].endsWith('noite.mjs') && process.argv[2]) { fs.mkdirSync('public/cenas', { recursive: true }); if (fs.existsSync('midia/render/abertura.json')) await sharp(await abertura('public/cenas')).resize(1600).jpeg({ quality: 88 }).toFile(process.argv[2] + '/hero.jpg'); await sharp(await encerramento('public/cenas')).resize(1600).toFile(process.argv[2] + '/fim.jpg') }

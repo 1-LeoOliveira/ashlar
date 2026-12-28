@@ -1,5 +1,5 @@
 // Compõe os renders sobre a foto e grava tudo o que o site usa em public/
-import fs from 'fs'; import sharp from 'sharp'; import { compor } from './compor.mjs'; import { quadros, F } from './cenas.mjs'; import { abertura, encerramento, ceu } from './noite.mjs'
+import fs from 'fs'; import sharp from 'sharp'; import { compor } from './compor.mjs'; import { quadros, F } from './cenas.mjs'; import { abertura, encerramento } from './noite.mjs'
 const n3 = n => String(n).padStart(3, '0'), REC = 940 / 2720
 for (const d of ['public/obra/d', 'public/obra/m', 'public/cenas']) fs.mkdirSync(d, { recursive: true })
 async function grava(im, i) {
@@ -15,16 +15,7 @@ if (so !== 'cenas') {
   if (fs.existsSync(ult)) for (let i = 0; i < F; i++) { const t = (i + 1) / F, rev = 7.6 - 8.1 * Math.min(1, t / .78), c = Math.max(0, (t - .72) / .28); await grava(await compor(ult, rev, c * c * (3 - 2 * c)), quadros.length + i) }
 }
 const S = 'public/cenas'
-if (fs.existsSync('midia/render/v-noite.png')) await abertura(S)
-const fim = await encerramento(S)
-await sharp(fim).resize(1200, 630, { position: 'right' }).jpeg({ quality: 84 }).toFile('public/share.jpg')
+if (fs.existsSync('midia/render/abertura.json')) await abertura(S)
+await encerramento(S)
 await sharp('midia/pronto.png').resize(2400).webp({ quality: 80 }).toFile(S + '/dia.webp')
 await sharp('midia/pronto.png').extract({ left: 940, top: 0, width: 1780, height: 1530 }).resize({ height: 1000 }).webp({ quality: 76 }).toFile(S + '/dia-m.webp')
-// vistas avulsas: exposição e céu próprios
-async function vista(nome, saida, larg, expo, A, B) {
-  const { data, info: { width: w, height: h } } = await sharp(`midia/render/${nome}.png`).ensureAlpha().raw().toBuffer({ resolveWithObject: true }), o = Buffer.alloc(w * h * 3)
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (y * w + x), a = data[i * 4 + 3] / 255, t = y / h; for (let c = 0; c < 3; c++) { const v = 255 * (1 - Math.exp(-data[i * 4 + c] / 255 * expo * 1.15)); o[i * 3 + c] = Math.min(255, v * a + (A[c] + (B[c] - A[c]) * t) * (1 - a)) } }
-  await sharp(o, { raw: { width: w, height: h, channels: 3 } }).resize(larg).webp({ quality: 78 }).toFile(`${S}/${saida}.webp`)
-}
-if (fs.existsSync('midia/render/v-escoras.png')) await vista('v-escoras', 'escoras', 1600, 4.6, [236, 214, 184], [255, 230, 190])
-if (fs.existsSync('midia/render/v-baixo.png')) await vista('v-baixo', 'andaime', 1200, 1.35, [150, 160, 178], [226, 208, 184])

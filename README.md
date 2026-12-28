@@ -31,8 +31,17 @@ Vite, GSAP (ScrollTrigger) e Lenis. O mesmo edifício vai do terreno vazio à ob
     npm run obra:render    # renderiza as etapas (placa de vídeo e Chrome; retoma se parar)
     npm run obra:quadros   # compõe e grava tudo em public/
 
+A abertura usa `midia/hero.webp`. `obra3d/hero.mjs` abre espaço para o texto e calcula os raios de sol; `src/js/particulas.js` desenha a poeira ao vivo.
+
+A estrutura iluminada do comparador é um render procedural:
+
+- `obra3d/materiais.js`: cor, mapa de normais e mapa de rugosidade do concreto, terra, madeira, pintura e piso.
+- `obra3d/ceu.js`: o céu. A mesma função pinta o fundo e ilumina a cena em HDR.
+- `obra3d/estrutura-noite.mjs`: renderiza luz, oclusão e profundidade em ponto flutuante. `limpar.mjs` tira o ruído.
+- `obra3d/noite.mjs`: luz volumétrica, brilho e correção de cor.
+
 ## Maquete 3D, comparador e portfólio
 
 - **Maquete 3D** (`src/js/maquete.js`): cada peça tem sistema, pavimento e momento de entrada na obra. As cores ficam em `CORES`. É ilustrativa e só é baixada quando a seção se aproxima.
-- **Comparador** (`src/secoes/comparar.js`): usa quadros da sequência em `public/obra` e a foto do prédio pronto, todos na mesma câmera.
-- **Portfólio** (`src/config.js`): com `area` preenchida, a página soma os m² e mostra o total; com duas ou mais categorias, aparecem os filtros.
+- **Comparador** (`src/secoes/comparar.js`): usa a estrutura iluminada, um quadro da sequência em `public/obra` e o prédio pronto, todos na mesma câmera.
+- **Portfólio** (`src/config.js`): com `area` preenchida, a página soma os m² e mostra o total; com duas ou mais categorias, aparecem os filtros. Do quarto projeto em diante, eles ficam no botão "Ver mais projetos".

@@ -1,4 +1,4 @@
-import { linhas, esc } from './util.js'
+import { titulo, esc } from './util.js'
 import { pilares } from '../desenhos.js'
 const ITENS = [
   ['Precisão', 'A atenção aos detalhes como parte essencial de cada projeto.'],
@@ -9,8 +9,8 @@ const ITENS = [
 export default cfg => `
 <section class="compromisso" id="compromisso" data-tom="escuro">
   <div class="comp-topo">
-    <h2>${linhas(['Construir é um', 'compromisso', 'com cada', 'detalhe.'])}</h2>
-    <figure class="comp-foto"><img src="/cenas/andaime.webp" alt="Canto de um edifício em obra visto de baixo, com andaimes e lajes de concreto" width="1200" height="1600" loading="lazy"></figure>
+    ${titulo('Nosso', 'compromisso')}
+    <p>Construir é um compromisso com cada detalhe.</p>
   </div>
   <div class="pilares">
     ${ITENS.map(([t, d], i) => `<article class="pilar">${pilares[i]}<h3>${t}</h3><p>${d}</p></article>`).join('\n    ')}

@@ -1,15 +1,18 @@
 @import '@fontsource-variable/archivo/wdth.css';
 :root {
-  --papel: #f9f8f4; --areia: #e8e0d6; --tinta: #141418; --terra: #a13e27; --terra-escura: #842f1b; --terra-clara: #e0866a;
+  --papel: #f9f6f1; --creme: #fbf0e3; --areia: #f1e5d6; --tinta: #120f0e; --terra: #a8472b; --terra-escura: #8b3820; --terra-clara: #d8693f;
   --linha: rgb(20 20 24 / .18); --linha-clara: rgb(249 248 244 / .22);
   --lado: clamp(20px, 4.6vw, 96px); --sai: cubic-bezier(.16, 1, .3, 1); --entre: cubic-bezier(.65, 0, .2, 1);
 }
 * { box-sizing: border-box; margin: 0 }
-html { background: var(--papel); color: var(--tinta); -webkit-text-size-adjust: 100%; scrollbar-color: var(--terra) var(--papel) }
+html { background: var(--tinta); color: var(--tinta); -webkit-text-size-adjust: 100%; scrollbar-color: var(--terra) var(--papel) }
 body { font: 400 18px/1.55 'Archivo Variable', Arial, sans-serif; -webkit-font-smoothing: antialiased; overflow-x: clip }
 img, svg, canvas, picture { display: block; max-width: 100% }
 a { color: inherit }
-h1, h2 { font-stretch: 114%; font-weight: 700; letter-spacing: -.022em; line-height: 1.02; text-transform: uppercase }
+h1, h2 { font-stretch: 108%; font-weight: 650; letter-spacing: -.008em; line-height: 1.1; text-transform: uppercase }
+h1 em, h2 em { font-style: normal; color: var(--terra-clara) }
+.titulo { font-size: clamp(30px, 2.9vw, 60px) }
+.titulo .peq { font-size: .56em; font-weight: 600; letter-spacing: .085em; color: var(--terra-clara); margin-bottom: .35em } [data-tom='claro'] .titulo .peq { color: var(--terra) }
 h3 { font-stretch: 110%; font-weight: 650; letter-spacing: -.012em; line-height: 1.12 }
 p { text-wrap: pretty }
 ::selection { background: var(--terra); color: var(--papel) }
@@ -19,13 +22,14 @@ p { text-wrap: pretty }
 .pular { position: fixed; left: 16px; top: 0; z-index: 60; background: var(--tinta); color: var(--papel); padding: 14px 20px; transform: translateY(-120%) }
 .pular:focus { transform: translateY(12px) }
 
-/* botões: o fundo sobe de baixo, como uma fiada assentada */
-.botao { --f: var(--terra); --t: var(--papel); --hf: var(--papel); --ht: var(--tinta); position: relative; isolation: isolate; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; min-height: 54px; padding: 0 28px; background: var(--f); color: var(--t); font: 600 16px/1.1 'Archivo Variable', Arial, sans-serif; font-stretch: 106%; text-decoration: none; text-align: center; transition: color .35s var(--sai), transform .2s var(--sai) }
+/* botões: o fundo sobe de baixo, como uma fiada assentada; a seta avança */
+.icone { flex: none; width: 1.35em; height: 1.35em; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round } .botao .seta { transition: transform .45s var(--sai) }
+.botao { --f: var(--terra); --t: var(--papel); --hf: var(--papel); --ht: var(--tinta); position: relative; isolation: isolate; overflow: hidden; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 54px; padding: 0 26px; background: var(--f); color: var(--t); font: 600 16px/1.1 'Archivo Variable', Arial, sans-serif; font-stretch: 106%; text-decoration: none; text-align: center; transition: color .35s var(--sai), transform .2s var(--sai) }
 .botao::before { content: ''; position: absolute; inset: -1px; z-index: -1; background: var(--hf); transform: scaleY(0); transform-origin: 50% 0; transition: transform .5s var(--sai) }
 .botao:active { transform: scale(.975) }
-.vazado { --f: transparent; box-shadow: inset 0 0 0 1px rgb(249 248 244 / .55) }
-.grande { min-height: 66px; padding: 0 42px; font-size: 18px }
-@media (hover: hover) { .botao:hover { color: var(--ht) } .botao:hover::before { transform: none; transform-origin: 50% 100% } }
+.vazado { --f: rgb(18 15 14 / .3); box-shadow: inset 0 0 0 1px rgb(216 125 92 / .75) }
+.grande { min-height: 62px; padding: 0 32px; font-size: 18px }
+@media (hover: hover) { .botao:hover { color: var(--ht) } .botao:hover::before { transform: none; transform-origin: 50% 100% } .botao:hover .seta { transform: translateX(5px) } }
 .acoes { display: flex; flex-wrap: wrap; gap: 12px }
 
 /* títulos em linhas mascaradas; sem JavaScript tudo aparece */

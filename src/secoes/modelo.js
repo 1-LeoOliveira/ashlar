@@ -1,4 +1,4 @@
-import { linhas } from './util.js'
+import { titulo } from './util.js'
 // O título usa a frase que a empresa publica no Instagram
 const SISTEMAS = [
   ['completo', 'Completo', 'Arraste o prédio para girar e ver todos os lados.'],
@@ -12,7 +12,7 @@ export default () => `
   <canvas tabindex="0" role="img" aria-label="Maquete 3D ilustrativa de um edifício. Use as setas do teclado para girar."></canvas>
   <img class="maquete-foto" src="/cenas/maquete.webp" alt="" width="900" height="675" loading="lazy">
   <div class="modelo-texto">
-    <h2>${linhas(['Do modelo', 'BIM ao', 'canteiro', 'de obras.'])}</h2>
+    ${titulo('Do modelo BIM', 'ao canteiro', 'de obras.')}
     <p>Construa o edifício, separe os andares e veja como cada sistema se encaixa.</p>
   </div>
   <div class="painel">

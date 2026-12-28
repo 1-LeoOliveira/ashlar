@@ -25,10 +25,12 @@ function projeto(svg) {
 
 export function obra({ calmo, irPara, ScrollTrigger }) {
   const secao = document.querySelector('.obra'), tela = document.getElementById('tela'), ctx = tela.getContext('2d', { alpha: false }), svg = document.getElementById('modelo')
-  const quadros = [...document.querySelectorAll('.quadro')], etapas = [...document.querySelectorAll('.etapas button')], des = projeto(svg)
+  const etapas = [...document.querySelectorAll('.etapas button')], des = projeto(svg)
   const retrato = matchMedia('(max-aspect-ratio: 1/1)'), economia = navigator.connection?.saveData || (navigator.deviceMemory && navigator.deviceMemory <= 2)
-  let W = 1, H = 1, alvo = 0, p = 0, assenta = 0, sujo = true, visivel = false, fita, final
+  let W = 1, H = 1, alvo = 0, p = 0, assenta = 0, sujo = true, visivel = false, fita, final, fatias = []
 
+  // abertura da seção: a mesma obra em cinco momentos, separados por cortes diagonais
+  const CORTES = [[.425, 50], [.555, 100], [.69, 132], [.825, null]]
   function montar() { // celular: recorte vertical e metade dos quadros; economia de dados: um a cada quatro
     const m = retrato.matches
     fita = new Fita({ total: TOTAL, passo: economia ? 4 : m ? 2 : 1, url: i => `/obra/${m ? 'm' : 'd'}/${String(i).padStart(3, '0')}.webp`, aoMudar: () => sujo = true })
@@ -38,16 +40,17 @@ export function obra({ calmo, irPara, ScrollTrigger }) {
   function carregar() {
     fita.iniciar()
     const im = new Image(), f = fita; im.src = f.recorte ? '/cenas/dia-m.webp' : '/cenas/dia.webp'; im.decode().then(() => { if (f === fita) { final = im; sujo = true } }, () => {})
+    fatias = CORTES.map(([, i]) => { if (i === null) return im; const a = new Image(); a.src = `/obra/${f.recorte ? 'm' : 'd'}/${String(i).padStart(3, '0')}.webp`; a.decode().then(() => sujo = true, () => {}); return a })
   }
   function medir() {
     const r = Math.min(devicePixelRatio || 1, 2); W = tela.clientWidth; H = tela.clientHeight
-    tela.width = Math.round(W * r); tela.height = Math.round(H * r); ctx.setTransform(r, 0, 0, r, 0, 0); ctx.imageSmoothingQuality = 'high'; ctx.fillStyle = '#e4dfd6'; ctx.fillRect(0, 0, W, H); sujo = true
+    tela.width = Math.round(W * r); tela.height = Math.round(H * r); ctx.setTransform(r, 0, 0, r, 0, 0); ctx.imageSmoothingQuality = 'high'; ctx.fillStyle = '#120f0e'; ctx.fillRect(0, 0, W, H); sujo = true
   }
   function enquadrar() { // posição da imagem inteira (16:9) na tela; o prédio fica sempre visível
     const a = W / H, z = calmo ? 1 : 1 + .055 * Math.sin(Math.PI * lim(p))
-    if (a <= 1) { const w = W * (1.88 - lim((a - .46) / .4) * .4) * z, h = w * 9 / 16; return { x: W / 2 - w * .671, y: H - h - 34, w, h } }
+    if (a <= 1) { const w = W * (1.88 - lim((a - .46) / .4) * .4) * z, h = w * 9 / 16; return { x: W / 2 - w * .671, y: H - h - 24, w, h } }
     const w = Math.max(W, H * 1.5) * z, h = w * 9 / 16
-    return { x: (W - w) * .72, y: H - h - 50 + (z - 1) * h * .2, w, h }
+    return { x: (W - w) * .72, y: H - h - 24 + (z - 1) * h * .2, w, h }
   }
   function pintar(im, q) {
     const c = fita.recorte, x = q.x + q.w * c, w = q.w * (1 - c), iw = im.width || im.naturalWidth
@@ -69,30 +72,38 @@ export function obra({ calmo, irPara, ScrollTrigger }) {
     ctx.drawImage(veu, x, q.y, w, fx / e)
     ctx.save(); ctx.translate(0, q.y + .5); ctx.scale(1, -q.y / s); ctx.drawImage(im, 0, 0, im.width, s * e, x, 0, w, s); ctx.restore()
   }
+  function cortar(q) {
+    const s = lim((p - .012) / .088), ini = calmo && s < 1 ? 0 : s * s * (3 - 2 * s); if (ini >= 1 || !fatias.every(f => f.complete && f.naturalWidth)) return
+    const inc = H * .16
+    CORTES.forEach(([b], i) => {
+      const x = q.x + q.w * b + ini * (W * 1.25 - (q.x + q.w * b) + inc) * (1 + (3 - i) * .12); if (x > W + inc) return
+      ctx.save(); ctx.beginPath(); ctx.moveTo(x + inc, 0); ctx.lineTo(W + 2 * inc, 0); ctx.lineTo(W + 2 * inc, H); ctx.lineTo(x - inc, H); ctx.closePath(); ctx.clip(); pintar(fatias[i], q); pintarCeu(q); ctx.restore()
+      ctx.strokeStyle = 'rgb(255 244 232 / .85)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x + inc, 0); ctx.lineTo(x - inc, H); ctx.stroke()
+    })
+  }
   function quadro() {
     const d = alvo - p
     if (Math.abs(d) > .00004) { p += calmo ? d : d * .2; assenta = 0; sujo = true } else { p = alvo; if (assenta < 1) { assenta = Math.min(1, assenta + .07); sujo = true } }
     if (!sujo || !visivel) return
     sujo = false
     let f = quadroEm(p); f += (Math.round(f) - f) * assenta // parado, a imagem assenta em um quadro inteiro
-    if (calmo) f = [0, 14, G - 1, E0 + 32, M1 - 8, FIM][Math.max(0, quadros.findLastIndex(t => p >= +t.dataset.de))] // sem movimento contínuo: uma imagem por etapa
+    if (calmo) f = [0, 14, G - 1, E0 + 32, M1 - 8, FIM][etapas.findLastIndex(b => p >= +b.dataset.de) + 1] // sem movimento contínuo: uma imagem por etapa
     const q = enquadrar(), r = fita.em(f)
     if (r) {
       pintar(r[0], q)
       if (r[1] && r[2] > .02) { ctx.globalAlpha = r[2]; pintar(r[1], q); ctx.globalAlpha = 1 }
       const k = lim((f - FIM + 1.6) / 1.4); if (final && k > 0) { ctx.globalAlpha = k; pintar(final, q); ctx.globalAlpha = 1 }
-      pintarCeu(q)
+      pintarCeu(q); cortar(q)
     }
     svg.style.transform = `translate(${q.x}px, ${q.y}px) scale(${q.w / 2720})`
     svg.style.setProperty('--esc', (q.w / 2720).toFixed(4))
     // linhas do projeto
-    const traco = lim((p - .06) / .11), nivel = lim((f - E0) / (E1 - E0)) * 7.35
+    const traco = lim((p - .1) / .09), nivel = lim((f - E0) / (E1 - E0)) * 7.35
     des.pav.forEach((g, n) => { g.style.setProperty('--d', (1.01 * (1 - lim(traco * 2.2 - n * .15))).toFixed(3)); g.style.opacity = traco <= 0 ? 0 : (f < E0 ? .9 : lim(1 - (nivel - n - .5) / .4)) * (n === 7 ? lim(1 - (f - E1 + 5) / 5) : 1) })
     const y0 = des.niveis[0], i = Math.min(6, Math.floor(nivel)), topo = nivel <= 0 ? y0 : des.niveis[i] + (des.niveis[i + 1] - des.niveis[i]) * lim(nivel - i)
     des.haste.setAttribute('d', `M${des.x} ${y0}V${topo.toFixed(1)}`); des.marcas.forEach((m, n) => m.style.opacity = +(topo <= des.niveis[n] + 1))
     des.cota.style.opacity = f < E0 ? 0 : lim(1 - (f - M1) / 8)
-    for (const t of quadros) { const de = +t.dataset.de, ate = +t.dataset.ate, on = p >= de && p <= ate; t.classList.toggle('ativo', on); t.classList.toggle('passou', p > ate) }
-    for (const b of etapas) { const de = +b.dataset.de - .02, ate = +b.dataset.ate, k = lim((p - de) / (ate - de)); b.style.setProperty('--k', k); b.classList.toggle('atual', k > 0 && k < 1); k > 0 && k < 1 ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current') }
+    for (const b of etapas) { const de = +b.dataset.de, ate = +b.dataset.ate, k = lim((p - de) / (ate - de)), on = p >= de && (p < ate || ate === 1) || p < de && b === etapas[0]; b.parentNode.style.setProperty('--k', k); b.classList.toggle('feito', p >= de); b.classList.toggle('atual', on && (p >= de || retrato.matches)); on && p >= de ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current') }
   }
   montar(); retrato.addEventListener('change', () => { montar(); medir() })
   new ResizeObserver(medir).observe(tela); medir()

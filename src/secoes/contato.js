@@ -10,9 +10,9 @@ export default cfg => {
       <div class="veu"></div>
     </div>
     <div class="contato-texto">
-      <h2>${linhas(['Grandes resultados', 'são construídos com', 'comprometimento.'])}</h2>
+      <h2>${linhas(['Grandes resultados', 'são construídos com', '<em>comprometimento.</em>'])}</h2>
       <p>Na Ashlar Engenharia, acreditamos que a excelência está presente em cada detalhe. Vamos transformar seu próximo projeto em realidade.</p>
-      ${botao({ href: c.href, texto: 'Fale com a Ashlar', tipo: 'cheio grande', extra: c.extra })}
+      ${botao({ href: c.href, texto: 'Fale com a Ashlar', tipo: 'cheio grande', extra: c.extra, antes: c.tipo })}
     </div>
   </div>
 </section>`

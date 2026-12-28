@@ -1,15 +1,15 @@
 .progresso { position: fixed; inset: 0 0 auto; height: 3px; z-index: 50; pointer-events: none }
 .progresso i { display: block; height: 100%; background: var(--terra); transform: scaleX(0); transform-origin: 0 }
-.topo { position: fixed; inset: 0 0 auto; z-index: 40; display: flex; align-items: center; justify-content: space-between; height: 84px; padding: 0 var(--lado); color: var(--tinta); transition: transform .6s var(--sai), color .4s, background-color .4s }
+.topo { position: fixed; inset: 0 0 auto; z-index: 40; display: flex; align-items: center; justify-content: space-between; height: 104px; padding: 0 var(--lado); color: var(--tinta); transition: transform .6s var(--sai), color .4s, background-color .4s }
 .topo[data-tom='escuro'] { color: var(--papel) }
 .topo.oculto { transform: translateY(-100%) } .topo:focus-within, .topo.aberto { transform: none }
 .marca { display: flex; align-items: center; gap: 14px; min-height: 48px }
 .marca-simbolo, .marca-nome { display: grid } .marca img { grid-area: 1 / 1; width: auto; transition: opacity .4s }
-.marca-simbolo img { height: 46px } .marca-nome img { height: 34px }
+.marca-simbolo img { height: 62px } .marca-nome img { height: 44px }
 .topo[data-tom='claro'] .no-escuro, .topo[data-tom='escuro'] .no-claro { opacity: 0 }
-.menu { display: flex; align-items: center; gap: 34px; font-size: 16px; font-weight: 550 }
+.menu { display: flex; align-items: center; gap: 42px; font-size: 16px; font-weight: 550 }
 .menu a:not(.botao) { padding: 13px 0; text-decoration: none; background: linear-gradient(currentColor, currentColor) 100% calc(100% - 10px) / 0 1px no-repeat; transition: background-size .5s var(--sai) }
-.pequeno { min-height: 46px; padding: 0 20px; font-size: 15px }
+.pequeno { min-height: 46px; padding: 0 20px; font-size: 15px } .menu .botao { border-radius: 23px }
 .topo[data-tom='claro'] .pequeno { --hf: var(--tinta); --ht: var(--papel) }
 @media (hover: hover) { .menu a:not(.botao):hover { background-size: 100% 1px; background-position: 0 calc(100% - 10px) } }
 .abre-menu { display: none; width: 48px; height: 48px; margin-right: -12px; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; place-items: center }

@@ -1,28 +1,34 @@
 .capitulo { position: relative }
-.abertura { position: sticky; top: 0; height: 100vh; height: 100svh; min-height: 560px; overflow: hidden; background: #0d111e; color: var(--papel) }
-.cena { position: absolute; inset: 0 }
-.camada { position: absolute; inset: -2.5%; max-width: none }
-.camada img { width: 100%; height: 100%; object-fit: cover; object-position: 42% 100%; will-change: transform }
-.monumento { position: absolute; left: var(--lado); right: var(--lado); top: clamp(92px, 13.5svh, 170px); width: calc(100% - 2 * var(--lado)); height: auto; will-change: transform }
-.veu { position: absolute; inset: 0; background: radial-gradient(62% 74% at 4% 92%, rgb(10 11 18 / .86) 20%, rgb(10 11 18 / .5) 62%, transparent), linear-gradient(0deg, rgb(10 11 18 / .8), transparent 30%) }
-.abertura-texto { position: absolute; left: var(--lado); bottom: clamp(36px, 7svh, 84px); width: max-content; max-width: 60vw }
-.abertura h1 { font-size: clamp(34px, min(3.15vw, 6.4svh), 76px) }
-.abertura-lado p { margin: clamp(14px, 2.4svh, 26px) 0 clamp(18px, 3.4svh, 36px); max-width: 27em; font-size: clamp(17px, 1.25vw, 21px); line-height: 1.5 }
-.descer { position: absolute; right: var(--lado); bottom: clamp(36px, 7svh, 84px); display: flex; align-items: center; gap: 16px; min-height: 48px; font-size: 15px; font-weight: 550; text-decoration: none }
-.descer i { position: relative; width: 1px; height: 64px; background: rgb(249 248 244 / .35); overflow: hidden }
-.descer i::after { content: ''; position: absolute; inset: 0; background: var(--papel); animation: prumo 2.4s var(--entre) infinite }
-@keyframes prumo { 0% { transform: translateY(-101%) } 55% { transform: none } 100% { transform: translateY(101%) } }
-.js .monumento { animation: ergue 1.7s .15s var(--sai) both } .js .obra-noite { animation: chega 2s var(--sai) both }
+.abertura { position: sticky; top: 0; height: 100vh; height: 100svh; min-height: 560px; overflow: hidden; background: #15110f; color: var(--papel) }
+.cena, .camada, .veu { position: absolute; inset: 0 }
+.camada { will-change: transform; transform-origin: 92% 73% }
+.camada img, .poeira { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none }
+.camada img { object-fit: cover; object-position: 72% 100% }
+.raio { mix-blend-mode: screen; pointer-events: none } .poeira { pointer-events: none }
+/* os dois feixes se alternam devagar: a luz parece atravessar a poeira */
+.js .raio.a { animation: feixe 11s ease-in-out infinite alternate } .js .raio.b { animation: feixe 11s ease-in-out -11s infinite alternate-reverse }
+@keyframes feixe { from { opacity: .95 } to { opacity: .12 } }
+html:not(.js) .raio.b { display: none }
+.veu { background: linear-gradient(90deg, rgb(15 12 11 / .9) 6%, rgb(15 12 11 / .72) 24%, rgb(15 12 11 / .28) 40%, transparent 54%), linear-gradient(180deg, rgb(15 12 11 / .6), transparent 24%), linear-gradient(0deg, rgb(15 12 11 / .88), transparent 26%) }
+.abertura-texto { position: absolute; left: var(--lado); top: 50%; translate: 0 -46%; max-width: 40vw }
+.abertura-texto::before { content: ''; position: absolute; left: calc(var(--lado) * -.38); top: -34px; bottom: 0; width: 2px; background: linear-gradient(var(--terra-clara), var(--terra-clara) 60%, transparent); transform-origin: 0 0 }
+.abertura h1 { font-size: clamp(32px, min(2.95vw, 6.6svh), 72px); line-height: 1.14 }
+.abertura-lado p { margin: clamp(16px, 2.6svh, 28px) 0 clamp(24px, 4.4svh, 44px); max-width: 23em; font-size: clamp(17px, 1.3vw, 23px); line-height: 1.5 }
+.descer { position: absolute; left: var(--lado); bottom: clamp(24px, 4.4svh, 48px); display: flex; align-items: center; gap: 16px; min-height: 48px; font-size: 16px; font-weight: 500; text-decoration: none }
+.descer i { position: relative; width: 24px; height: 40px; border: 2px solid currentColor; border-radius: 12px }
+.descer i::after { content: ''; position: absolute; left: 50%; top: 7px; width: 2px; height: 8px; margin-left: -1px; border-radius: 1px; background: currentColor; animation: roda 2.2s var(--entre) infinite }
+@keyframes roda { 0% { transform: translateY(-3px); opacity: 0 } 35% { opacity: 1 } 75%, 100% { transform: translateY(11px); opacity: 0 } }
+.js .camada { animation: chega 2.4s var(--sai) both } .js .abertura-texto::before { animation: risca 1.5s .2s var(--entre) both }
 .js .abertura-lado, .js .descer { animation: surge 1s .75s var(--sai) both }
-@keyframes ergue { from { translate: 0 62%; opacity: 0 } }
-@keyframes chega { from { scale: 1.045 } }
+@keyframes chega { from { scale: 1.05 } }
+@keyframes risca { from { transform: scaleY(0) } }
 @keyframes surge { from { translate: 0 22px; opacity: 0 } }
+@media (max-width: 1100px) and (min-aspect-ratio: 1001/1000) { .abertura-texto { max-width: 46vw } }
 @media (max-aspect-ratio: 1/1) {
-  .camada { inset: -1% -2% 24% } .camada.ceu { bottom: 0 } .camada img { object-position: 56% 100% } .camada.ceu img { object-position: 50% 0 }
-  .monumento { top: clamp(84px, 13svh, 170px) }
-  .veu { background: linear-gradient(0deg, #0b0d16 24%, rgb(11 13 22 / .86) 40%, transparent 62%) }
-  .abertura-texto { right: var(--lado); width: auto; max-width: none; bottom: max(28px, env(safe-area-inset-bottom)) }
-  .abertura h1 { font-size: clamp(24px, min(7.35vw, 5.2svh), 80px) }
+  .camada { bottom: 30% } .camada img { object-position: 62% 100% }
+  .veu { background: linear-gradient(0deg, var(--tinta) 31%, rgb(18 15 14 / .82) 42%, transparent 62%), linear-gradient(180deg, rgb(15 12 11 / .62), transparent 22%) }
+  .abertura-texto { right: var(--lado); top: auto; translate: none; max-width: none; bottom: max(28px, env(safe-area-inset-bottom)) } .abertura-texto::before { content: none }
+  .abertura h1 { font-size: clamp(22px, min(7.4vw, 5.4svh), 80px) }
   .descer { display: none }
 }
 @media (max-width: 560px) { .abertura .acoes { display: grid } .abertura .botao { min-height: 52px } }

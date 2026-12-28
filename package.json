@@ -6,8 +6,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "obra:render": "node obra3d/render.mjs vistas && node obra3d/render.mjs quadros",
-    "obra:quadros": "node obra3d/finalizar.mjs"
+    "obra:render": "node obra3d/estrutura-noite.mjs && node obra3d/render.mjs",
+    "obra:quadros": "node obra3d/finalizar.mjs && node obra3d/hero.mjs"
   },
   "type": "module",
   "devDependencies": {

@@ -29,7 +29,7 @@ export function cabeca(env) {
 <meta property="og:image" content="${url}/share.jpg" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
-<meta property="og:image:alt" content="Edifício concluído ao anoitecer, com as luzes acesas" />
+<meta property="og:image:alt" content="Edifício em construção ao pôr do sol, com grua" />
 <meta name="twitter:card" content="summary_large_image" />
 ${url ? `<link rel="canonical" href="${esc(url)}/" />\n<meta property="og:url" content="${esc(url)}/" />` : ''}
 <script type="application/ld+json">${JSON.stringify(dados).replace(/</g, '\\u003c')}</script>`
